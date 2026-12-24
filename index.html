@@ -30,19 +30,19 @@
   }
   .hud { position: fixed; z-index: 3; pointer-events: none; }
   #masthead {
-    top: clamp(10px, 1.4vh, 18px); left: 0; right: 0; text-align: center;
+    top: clamp(8px, 1.0vh, 14px); left: 0; right: 0; text-align: center;
   }
   #masthead h1 {
     margin: 0;
     font-family: "Georgia", "Times New Roman", serif;
-    font-size: clamp(20px, 3.2vw, 36px);
+    font-size: clamp(19px, 2.8vw, 32px);
     font-weight: 400;
     letter-spacing: 0.28em;
     color: #fff3d8;
     text-shadow: 0 0 22px rgba(255, 210, 128, 0.55), 0 0 48px rgba(120, 190, 255, 0.24);
   }
   #masthead p {
-    margin: 4px 0 0;
+    margin: 3px 0 0;
     font-size: clamp(10px, 1.2vw, 12px);
     letter-spacing: 0.34em;
     color: var(--ui-dim);
@@ -79,7 +79,7 @@
     text-shadow: 0 1px 8px rgba(0, 0, 0, 0.8); text-align: center;
   }
   #toast {
-    position: fixed; z-index: 4; left: 50%; top: 18%; transform: translate(-50%, -8px);
+    position: fixed; z-index: 4; left: 50%; top: 23%; transform: translate(-50%, -8px);
     padding: 8px 18px; border-radius: 999px;
     border: 1px solid rgba(255, 222, 158, 0.28);
     background: rgba(6, 18, 38, 0.76);
@@ -4009,8 +4009,9 @@ const QUALITY = {
   foliage: lowPower ? 16000 : 34000,
   stardust: lowPower ? 5500 : 13000,
   swirl: lowPower ? 1800 : 4200,
-  snow: lowPower ? 420 : 820,
-  stars: lowPower ? 700 : 1300,
+  snow: lowPower ? 420 : 860,
+  embers: lowPower ? 260 : 620,
+  stars: lowPower ? 900 : 1700,
   bulbs: lowPower ? 190 : 300,
   ornaments: lowPower ? 40 : 66
 };
@@ -4019,34 +4020,41 @@ const Y_BASE = -5.5;
 const TREE_H = 12.0;
 const Y_TOP = Y_BASE + TREE_H;
 const BASE_R = 4.65;
-const STAR_Y = Y_TOP + 0.62;
+const STAR_Y = Y_TOP + 1.18;
+const INTRO_DUR = 8.4;
 
 const THEMES = [
   {
     name: '星夜',
     skyTop: '#030814', skyMid: '#07142a', skyBot: '#10284a',
+    neb1: '#1e4c8f', neb2: '#4b3a86',
     bulbs: ['#ffd166', '#ff4d5a', '#2ee6a6', '#66d9ff', '#fff3d6'],
     dust: ['#ffd98a', '#8fe3ff', '#fff2d0', '#ff9e80'],
     ribbon: ['#ffd166', '#ff5566', '#2ee6a6', '#66d9ff'],
     foliage: ['#0a3a2b', '#124f3a', '#0e3c4f'],
+    sigil: '#9fd8ff',
     bloom: 0.42
   },
   {
     name: '冰晶',
     skyTop: '#030914', skyMid: '#071c33', skyBot: '#0d3454',
+    neb1: '#1b598f', neb2: '#2c4c8c',
     bulbs: ['#b8f2ff', '#7ad7ff', '#e8f7ff', '#a8b8ff', '#ffffff'],
     dust: ['#d8f6ff', '#9ad9ff', '#ffffff', '#c5c8ff'],
     ribbon: ['#8ee8ff', '#c8f4ff', '#8ea8ff', '#ffffff'],
     foliage: ['#0a3545', '#105066', '#12395c'],
+    sigil: '#b8ecff',
     bloom: 0.45
   },
   {
     name: '暖夜',
     skyTop: '#080614', skyMid: '#170d26', skyBot: '#2a1830',
+    neb1: '#6b3268', neb2: '#8a5038',
     bulbs: ['#ffd166', '#ff6060', '#ffb066', '#fff0c2', '#ff8fa3'],
     dust: ['#ffdb8a', '#ff9e7a', '#fff1cf', '#ffc0cb'],
     ribbon: ['#ffcf70', '#ff5e6c', '#ff9a52', '#ffe7b3'],
     foliage: ['#16382b', '#2b3a28', '#22304a'],
+    sigil: '#ffd29a',
     bloom: 0.40
   }
 ];
@@ -4055,6 +4063,7 @@ let theme = THEMES[0];
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const easeOut = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return 1 - Math.pow(1 - t, 3); };
 const lerp = (a, b, t) => a + (b - a) * t;
 const rand = (a, b) => a + Math.random() * (b - a);
 const radiusAt = u => BASE_R * Math.pow(Math.max(0, 1 - u), 0.84) * (1 + 0.035 * Math.sin(u * 46));
@@ -4080,24 +4089,24 @@ scene.background = new THREE.Color(theme.skyMid);
 const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.1, 260);
 function fitDistance(aspect, h) {
   const hScale = Math.max(1, 700 / Math.max(h, 360));
-  return clamp(23.5 * Math.max(1, 0.66 / aspect) * hScale, 22, 52);
+  return clamp(25.2 * Math.max(1, 0.66 / aspect) * hScale, 24, 56);
 }
 let lastAspect = innerWidth / innerHeight;
 let lastHeight = innerHeight;
 function fitCamera() {
-  camera.position.set(0, 1.1, fitDistance(lastAspect, lastHeight));
+  camera.position.set(0, 1.0, fitDistance(lastAspect, lastHeight));
   camera.aspect = lastAspect;
   camera.updateProjectionMatrix();
 }
 fitCamera();
 
 const controls = new OrbitControls(camera, canvas);
-controls.target.set(0, 0.35, 0);
+controls.target.set(0, 0.15, 0);
 controls.enableDamping = true;
 controls.dampingFactor = 0.055;
 controls.enablePan = false;
 controls.minDistance = 11;
-controls.maxDistance = 46;
+controls.maxDistance = 48;
 controls.minPolarAngle = 0.32;
 controls.maxPolarAngle = 1.64;
 controls.rotateSpeed = 0.65;
@@ -4124,20 +4133,26 @@ scene.add(rimLight);
 const U = {
   uTime: { value: 0 },
   uReveal: { value: STATIC ? 1 : 0 },
+  uBulb: { value: STATIC ? 1 : 0 },
   uBeat: { value: 0 },
   uPixelRatio: { value: renderer.getPixelRatio() },
   uWave: { value: -1 },
-  uShow: { value: 0 }
+  uShow: { value: 0 },
+  uSigil: { value: STATIC ? 1 : 0 },
+  uIntroRing: { value: 1.4 },
+  uGroundFlash: { value: 0 }
 };
 
-/* ================= 天空与远景星点 ================= */
-const skyGeo = new THREE.SphereGeometry(150, 32, 24);
+/* ================= 深空天幕：星云银河（非极光） ================= */
 const skyMat = new THREE.ShaderMaterial({
   side: THREE.BackSide, depthWrite: false,
   uniforms: {
     uTop: { value: new THREE.Color(theme.skyTop) },
     uMid: { value: new THREE.Color(theme.skyMid) },
-    uBot: { value: new THREE.Color(theme.skyBot) }
+    uBot: { value: new THREE.Color(theme.skyBot) },
+    uNeb1: { value: new THREE.Color(theme.neb1) },
+    uNeb2: { value: new THREE.Color(theme.neb2) },
+    uTime: U.uTime
   },
   vertexShader: `
     varying vec3 vPos;
@@ -4145,28 +4160,50 @@ const skyMat = new THREE.ShaderMaterial({
   `,
   fragmentShader: `
     uniform vec3 uTop; uniform vec3 uMid; uniform vec3 uBot;
+    uniform vec3 uNeb1; uniform vec3 uNeb2; uniform float uTime;
     varying vec3 vPos;
+    float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+    float noise(vec2 p){
+      vec2 i = floor(p), f = fract(p);
+      f = f * f * (3.0 - 2.0 * f);
+      return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
+                 mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+    }
+    float fbm(vec2 p){
+      float v = 0.0, a = 0.5;
+      for (int i = 0; i < 5; i++) { v += a * noise(p); p *= 2.04; a *= 0.5; }
+      return v;
+    }
     void main() {
-      float h = normalize(vPos).y * 0.5 + 0.5;
-      vec3 c = mix(uBot, uMid, smoothstep(0.15, 0.55, h));
+      vec3 d = normalize(vPos);
+      float h = d.y * 0.5 + 0.5;
+      vec3 c = mix(uBot, uMid, smoothstep(0.14, 0.54, h));
       c = mix(c, uTop, smoothstep(0.52, 0.96, h));
+      vec2 uv = vec2(atan(d.z, d.x) * 0.62, d.y * 2.1);
+      float n1 = fbm(uv * 1.9 + vec2(uTime * 0.008, 0.0));
+      float n2 = fbm(uv * 4.2 - vec2(uTime * 0.012, uTime * 0.004));
+      float band = exp(-pow((d.y * 0.58 + d.x * 0.52 - 0.28) * 1.9, 2.0));
+      float cloud = smoothstep(0.38, 0.80, n1 * 0.72 + n2 * 0.28) * (0.35 + 0.65 * band);
+      float haze = smoothstep(0.55, 0.88, n2) * 0.20;
+      c += uNeb1 * cloud * 0.20 + uNeb2 * (pow(cloud, 1.8) * 0.14 + haze * 0.10);
       gl_FragColor = vec4(c, 1.0);
     }
   `
 });
-scene.add(new THREE.Mesh(skyGeo, skyMat));
+scene.add(new THREE.Mesh(new THREE.SphereGeometry(150, 32, 24), skyMat));
 
-function makeStars() {
-  const n = QUALITY.stars;
+/* 远景星点：双层（远层细密 + 近层带十字星芒） */
+function makeStars(near) {
+  const n = near ? Math.round(QUALITY.stars * 0.08) : QUALITY.stars;
   const pos = new Float32Array(n * 3), col = new Float32Array(n * 3), sz = new Float32Array(n), ph = new Float32Array(n);
   for (let i = 0; i < n; i++) {
     const a = Math.random() * Math.PI * 2, b = Math.acos(rand(-0.85, 0.98)), r = rand(62, 125);
     pos[i * 3] = Math.sin(b) * Math.cos(a) * r;
     pos[i * 3 + 1] = Math.cos(b) * r;
     pos[i * 3 + 2] = Math.sin(b) * Math.sin(a) * r;
-    const c = Math.random() < 0.2 ? new THREE.Color('#ffe3ad') : new THREE.Color(Math.random() < 0.5 ? '#d8ecff' : '#ffffff');
+    const c = Math.random() < 0.24 ? new THREE.Color('#ffe3ad') : new THREE.Color(Math.random() < 0.5 ? '#d8ecff' : '#ffffff');
     col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
-    sz[i] = rand(0.8, 2.6); ph[i] = Math.random() * 6.28;
+    sz[i] = near ? rand(2.0, 4.0) : rand(0.7, 2.1); ph[i] = Math.random() * 6.28;
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
@@ -4174,76 +4211,140 @@ function makeStars() {
   g.setAttribute('aSize', new THREE.BufferAttribute(sz, 1));
   g.setAttribute('aPhase', new THREE.BufferAttribute(ph, 1));
   const m = new THREE.ShaderMaterial({
-    uniforms: { uTime: U.uTime, uPixelRatio: U.uPixelRatio },
+    uniforms: { uTime: U.uTime, uPixelRatio: U.uPixelRatio, uNear: { value: near ? 1 : 0 } },
     vertexShader: `
       attribute vec3 aColor; attribute float aSize; attribute float aPhase;
-      uniform float uTime; uniform float uPixelRatio;
+      uniform float uTime; uniform float uPixelRatio; uniform float uNear;
       varying vec3 vColor; varying float vTw;
       void main() {
         vec4 mv = modelViewMatrix * vec4(position, 1.0);
         gl_Position = projectionMatrix * mv;
-        gl_PointSize = clamp(aSize * uPixelRatio * (90.0 / max(1.0, -mv.z)), 0.7, 3.0);
-        vTw = 0.45 + 0.55 * pow(0.5 + 0.5 * sin(uTime * 1.4 + aPhase * 4.0), 2.0);
+        gl_PointSize = clamp(aSize * uPixelRatio * (90.0 / max(1.0, -mv.z)), 0.7, 9.0);
+        vTw = 0.45 + 0.55 * pow(0.5 + 0.5 * sin(uTime * 1.2 + aPhase * 4.0), 2.0);
         vColor = aColor;
       }
     `,
     fragmentShader: `
+      uniform float uNear;
       varying vec3 vColor; varying float vTw;
       void main() {
-        float r = length(gl_PointCoord - 0.5) * 2.0;
+        vec2 p = (gl_PointCoord - 0.5) * 2.0;
+        float r = length(p);
         if (r > 1.0) discard;
-        gl_FragColor = vec4(vColor, exp(-r * r * 3.6) * vTw * 0.42);
+        float core = exp(-r * r * (uNear > 0.5 ? 18.0 : 4.0));
+        float cross = uNear > 0.5 ? (exp(-abs(p.x) * 26.0) * exp(-abs(p.y) * 2.6) + exp(-abs(p.y) * 26.0) * exp(-abs(p.x) * 2.6)) * 0.45 : 0.0;
+        gl_FragColor = vec4(vColor, clamp(core + cross, 0.0, 1.0) * vTw * (uNear > 0.5 ? 0.70 : 0.30));
       }
     `,
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
   });
   scene.add(new THREE.Points(g, m));
 }
-makeStars();
+makeStars(false);
+makeStars(true);
 
-/* ================= 飘雪 ================= */
-function makeSnow() {
-  const n = QUALITY.snow;
+/* 景深飘雪：近层大而柔、远层细而密 */
+function makeSnow(near) {
+  const n = near ? Math.round(QUALITY.snow * 0.32) : QUALITY.snow;
   const pos = new Float32Array(n * 3), ph = new Float32Array(n), sz = new Float32Array(n);
+  const spread = near ? 13 : 18;
   for (let i = 0; i < n; i++) {
-    pos[i * 3] = rand(-17, 17); pos[i * 3 + 1] = rand(-7, 15); pos[i * 3 + 2] = rand(-17, 17);
-    ph[i] = Math.random() * 6.28; sz[i] = rand(0.9, 2.8);
+    pos[i * 3] = rand(-spread, spread); pos[i * 3 + 1] = rand(-7, 15); pos[i * 3 + 2] = rand(-spread, spread);
+    ph[i] = Math.random() * 6.28; sz[i] = near ? rand(2.2, 4.2) : rand(0.8, 2.2);
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   g.setAttribute('aPhase', new THREE.BufferAttribute(ph, 1));
   g.setAttribute('aSize', new THREE.BufferAttribute(sz, 1));
   const m = new THREE.ShaderMaterial({
-    uniforms: { uTime: U.uTime, uPixelRatio: U.uPixelRatio },
+    uniforms: { uTime: U.uTime, uPixelRatio: U.uPixelRatio, uNear: { value: near ? 1 : 0 } },
     vertexShader: `
       attribute float aPhase; attribute float aSize;
-      uniform float uTime; uniform float uPixelRatio;
+      uniform float uTime; uniform float uPixelRatio; uniform float uNear;
       varying float vA;
       void main() {
         vec3 p = position;
-        float fall = mod(uTime * (0.45 + fract(aPhase) * 0.35) + aPhase * 2.1, 22.0);
+        float speed = uNear > 0.5 ? 0.72 : 0.40;
+        float fall = mod(uTime * (speed + fract(aPhase) * 0.28) + aPhase * 2.1, 22.0);
         p.y = 15.0 - fall;
-        p.x += sin(uTime * 0.55 + aPhase * 3.0) * 0.55;
+        p.x += sin(uTime * 0.55 + aPhase * 3.0) * (uNear > 0.5 ? 0.95 : 0.45);
         p.z += cos(uTime * 0.42 + aPhase * 2.0) * 0.45;
         vec4 mv = modelViewMatrix * vec4(p, 1.0);
         gl_Position = projectionMatrix * mv;
-        gl_PointSize = clamp(aSize * uPixelRatio * (85.0 / max(1.0, -mv.z)), 1.0, 5.5);
-        vA = smoothstep(-7.0, -4.5, p.y) * 0.28;
+        gl_PointSize = clamp(aSize * uPixelRatio * (85.0 / max(1.0, -mv.z)), 1.0, 8.0);
+        vA = smoothstep(-7.0, -4.5, p.y) * (uNear > 0.5 ? 0.09 : 0.20);
       }
     `,
     fragmentShader: `
+      uniform float uNear;
       varying float vA;
       void main() {
         float r = length(gl_PointCoord - 0.5) * 2.0;
         if (r > 1.0) discard;
-        gl_FragColor = vec4(0.84, 0.93, 1.0, exp(-r * r * 3.0) * vA);
+        float a = uNear > 0.5 ? exp(-r * r * 1.6) : exp(-r * r * 3.2);
+        gl_FragColor = vec4(0.84, 0.93, 1.0, a * vA);
       }
     `,
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
   });
   scene.add(new THREE.Points(g, m));
 }
-makeSnow();
+makeSnow(false);
+makeSnow(true);
+
+/* 上升萤火金尘（树外环境动态） */
+function makeEmbers() {
+  const n = QUALITY.embers;
+  const pos = new Float32Array(n * 3), col = new Float32Array(n * 3), sz = new Float32Array(n), ph = new Float32Array(n), sp = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const r = rand(1.5, 10.5);
+    pos[i * 3] = Math.cos(a) * r; pos[i * 3 + 1] = rand(-6, 9); pos[i * 3 + 2] = Math.sin(a) * r;
+    const c = paletteColor(theme.dust, Math.random());
+    col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
+    sz[i] = rand(0.9, 2.3); ph[i] = Math.random() * 6.28; sp[i] = rand(0.22, 0.62);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('aColor', new THREE.BufferAttribute(col, 3));
+  g.setAttribute('aSize', new THREE.BufferAttribute(sz, 1));
+  g.setAttribute('aPhase', new THREE.BufferAttribute(ph, 1));
+  g.setAttribute('aSpeed', new THREE.BufferAttribute(sp, 1));
+  const m = new THREE.ShaderMaterial({
+    uniforms: { uTime: U.uTime, uPixelRatio: U.uPixelRatio, uSigil: U.uSigil },
+    vertexShader: `
+      attribute vec3 aColor; attribute float aSize; attribute float aPhase; attribute float aSpeed;
+      uniform float uTime; uniform float uPixelRatio; uniform float uSigil;
+      varying vec3 vColor; varying float vA;
+      void main() {
+        float y = mod(position.y + 6.0 + uTime * aSpeed, 17.0) - 6.0;
+        float a = aPhase + uTime * (0.12 + fract(aPhase) * 0.1);
+        float r = length(position.xz);
+        vec3 p = vec3(cos(a) * r + sin(uTime * 0.7 + aPhase * 4.0) * 0.35, y, sin(a) * r + cos(uTime * 0.6 + aPhase * 3.0) * 0.35);
+        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        gl_Position = projectionMatrix * mv;
+        float tw = pow(0.5 + 0.5 * sin(uTime * 2.4 + aPhase * 6.28), 2.0);
+        gl_PointSize = clamp(aSize * uPixelRatio * (115.0 / max(1.0, -mv.z)) * (0.7 + tw * 0.65), 1.0, 8.0);
+        vColor = aColor;
+        vA = uSigil * (0.14 + tw * 0.30) * smoothstep(-6.0, -4.0, y) * (1.0 - smoothstep(7.0, 11.0, y));
+      }
+    `,
+    fragmentShader: `
+      varying vec3 vColor; varying float vA;
+      void main() {
+        vec2 p = (gl_PointCoord - 0.5) * 2.0;
+        float r = length(p);
+        if (r > 1.0) discard;
+        float core = exp(-r * r * 15.0);
+        float halo = exp(-r * r * 2.6) * 0.28;
+        gl_FragColor = vec4(vColor * (0.9 + core * 0.7), clamp(core + halo, 0.0, 1.0) * vA);
+      }
+    `,
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
+  });
+  scene.add(new THREE.Points(g, m));
+}
+makeEmbers();
 
 /* ================= 树体暗底（柔和体积，无树干） ================= */
 const profile = [];
@@ -4251,7 +4352,6 @@ for (let i = 0; i <= 36; i++) {
   const u = i / 36;
   profile.push(new THREE.Vector2(Math.max(0.02, radiusAt(u) * 0.93), Y_BASE + u * TREE_H));
 }
-const bodyGeo = new THREE.LatheGeometry(profile, 56);
 const bodyMat = new THREE.ShaderMaterial({
   uniforms: {
     uReveal: U.uReveal,
@@ -4281,7 +4381,7 @@ const bodyMat = new THREE.ShaderMaterial({
   `,
   transparent: true, depthWrite: false, side: THREE.DoubleSide
 });
-scene.add(new THREE.Mesh(bodyGeo, bodyMat));
+scene.add(new THREE.Mesh(new THREE.LatheGeometry(profile, 56), bodyMat));
 
 /* ================= 柔化针叶粒子层 ================= */
 function makeFoliage() {
@@ -4315,9 +4415,12 @@ function makeFoliage() {
       varying vec3 vColor; varying float vA;
       void main() {
         float rev = smoothstep(aU - 0.07, aU + 0.01, uReveal);
-        float gather = 1.0 - smoothstep(aU - 0.16, aU + 0.06, uReveal);
+        float gather = 1.0 - smoothstep(aU - 0.22, aU + 0.04, uReveal);
         vec3 p = position;
-        p += vec3(sin(aPhase * 13.0), cos(aPhase * 9.0), sin(aPhase * 17.0)) * gather * 2.6;
+        float swirl = gather * 2.8;
+        float ca = cos(swirl), sa = sin(swirl);
+        p.xz = mat2(ca, -sa, sa, ca) * p.xz;
+        p += vec3(sin(aPhase * 13.0), cos(aPhase * 9.0), sin(aPhase * 17.0)) * gather * 3.4;
         float ang = uTime * 0.045 + sin(aPhase) * 0.02;
         float s = sin(ang), c = cos(ang);
         p.xz = mat2(c, -s, s, c) * p.xz;
@@ -4325,7 +4428,7 @@ function makeFoliage() {
         vec4 mv = modelViewMatrix * vec4(p, 1.0);
         gl_Position = projectionMatrix * mv;
         gl_PointSize = clamp(aSize * uPixelRatio * (115.0 / max(1.0, -mv.z)), 1.0, 9.0);
-        vColor = aColor * (0.76 + uBeat * 0.12);
+        vColor = aColor * (0.76 + uBeat * 0.12 + gather * 0.35);
         vA = rev * 0.52;
       }
     `,
@@ -4339,8 +4442,7 @@ function makeFoliage() {
     `,
     transparent: true, depthWrite: false, blending: THREE.NormalBlending
   });
-  const pts = new THREE.Points(g, m);
-  return { pts, g, m };
+  return { pts: new THREE.Points(g, m), g, m };
 }
 const foliage = makeFoliage();
 scene.add(foliage.pts);
@@ -4376,9 +4478,12 @@ function makeStardust() {
       varying vec3 vColor; varying float vA;
       void main() {
         float rev = smoothstep(aU - 0.07, aU + 0.01, uReveal);
-        float gather = 1.0 - smoothstep(aU - 0.18, aU + 0.05, uReveal);
+        float gather = 1.0 - smoothstep(aU - 0.25, aU + 0.04, uReveal);
         vec3 p = position;
-        p += vec3(cos(aPhase * 11.0), sin(aPhase * 7.0), sin(aPhase * 15.0)) * gather * 3.2;
+        float swirl = gather * 3.6;
+        float ca = cos(swirl), sa = sin(swirl);
+        p.xz = mat2(ca, -sa, sa, ca) * p.xz;
+        p += vec3(cos(aPhase * 11.0), sin(aPhase * 7.0), sin(aPhase * 15.0)) * gather * 4.2;
         float ang = uTime * 0.055;
         float s = sin(ang), c = cos(ang);
         p.xz = mat2(c, -s, s, c) * p.xz;
@@ -4387,8 +4492,8 @@ function makeStardust() {
         gl_Position = projectionMatrix * mv;
         float tw = 0.5 + 0.5 * sin(uTime * 2.3 + aPhase * 6.28);
         float wave = uWave >= 0.0 ? exp(-pow((aU - uWave) * 7.0, 2.0)) * 1.2 : 0.0;
-        gl_PointSize = clamp(aSize * uPixelRatio * (120.0 / max(1.0, -mv.z)) * (0.8 + tw * 0.4 + uBeat * 0.16 + wave * 0.4), 1.0, 8.0);
-        vColor = aColor * (0.36 + tw * 0.30 + uShow * 0.14 + wave * 0.35);
+        gl_PointSize = clamp(aSize * uPixelRatio * (120.0 / max(1.0, -mv.z)) * (0.8 + tw * 0.4 + uBeat * 0.16 + wave * 0.4 + gather * 0.6), 1.0, 9.0);
+        vColor = aColor * (0.36 + tw * 0.30 + uShow * 0.14 + wave * 0.35 + gather * 0.75);
         vA = rev * (0.28 + tw * 0.20);
       }
     `,
@@ -4406,8 +4511,7 @@ function makeStardust() {
     `,
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
   });
-  const pts = new THREE.Points(g, m);
-  return { pts, g, m };
+  return { pts: new THREE.Points(g, m), g, m };
 }
 const stardust = makeStardust();
 scene.add(stardust.pts);
@@ -4483,7 +4587,7 @@ buildRibbon(5.6, 0.0, 0.30, 0.0);
 buildRibbon(5.6, 2.15, 0.22, 0.32);
 buildRibbon(4.4, 4.25, 0.17, 0.61);
 
-/* 流光拖尾粒子（沿螺旋奔跑的光点） */
+/* 流光拖尾粒子 */
 const cometCount = lowPower ? 90 : 180;
 const cometPos = new Float32Array(cometCount * 3), cometCol = new Float32Array(cometCount * 3), cometSize = new Float32Array(cometCount), cometPhase = new Float32Array(cometCount), cometU = new Float32Array(cometCount);
 for (let i = 0; i < cometCount; i++) {
@@ -4527,6 +4631,54 @@ const cometMat = new THREE.ShaderMaterial({
 const cometPts = new THREE.Points(cometGeo, cometMat);
 scene.add(cometPts);
 
+/* ================= 树外环绕光轨 ================= */
+const haloTracks = [];
+function buildHaloTrack(rx, rz, tiltX, tiltZ, colorHex, phase) {
+  const N = 160;
+  const pos = new Float32Array((N + 1) * 3), uu = new Float32Array(N + 1);
+  for (let i = 0; i <= N; i++) {
+    const a = (i / N) * Math.PI * 2;
+    pos[i * 3] = Math.cos(a) * rx; pos[i * 3 + 1] = 0; pos[i * 3 + 2] = Math.sin(a) * rz;
+    uu[i] = i / N;
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('aU', new THREE.BufferAttribute(uu, 1));
+  const m = new THREE.ShaderMaterial({
+    uniforms: {
+      uTime: U.uTime, uSigil: U.uSigil, uPixelRatio: U.uPixelRatio,
+      uColor: { value: new THREE.Color(colorHex) }, uPhase: { value: phase }
+    },
+    vertexShader: `
+      attribute float aU;
+      uniform float uTime; uniform float uPixelRatio; uniform float uPhase;
+      varying float vGlow;
+      void main() {
+        vec3 p = position;
+        p.y += sin(aU * 6.28318 * 2.0 + uTime * 0.6 + uPhase) * 0.12;
+        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        gl_Position = projectionMatrix * mv;
+        gl_PointSize = 1.0;
+        float head = fract(aU - uTime * 0.055 + uPhase);
+        vGlow = 0.14 + 1.45 * exp(-pow(head * 9.0, 2.0)) + 0.75 * exp(-pow((1.0 - head) * 16.0, 2.0));
+      }
+    `,
+    fragmentShader: `
+      uniform vec3 uColor; uniform float uSigil;
+      varying float vGlow;
+      void main() { gl_FragColor = vec4(uColor, clamp(vGlow, 0.0, 1.0) * 0.30 * uSigil); }
+    `,
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
+  });
+  const line = new THREE.Line(g, m);
+  line.rotation.set(tiltX, 0, tiltZ);
+  line.position.y = Y_BASE + 0.8;
+  scene.add(line);
+  haloTracks.push({ line, m });
+}
+buildHaloTrack(7.3, 6.6, 0.14, 0.09, '#ffd98a', 0.0);
+buildHaloTrack(9.0, 8.2, -0.12, -0.07, '#8fe3ff', 0.42);
+
 /* ================= 彩灯串（点光源星芒） ================= */
 const bulbs = [];
 function makeBulbs() {
@@ -4553,17 +4705,17 @@ function makeBulbs() {
   g.setAttribute('aStrand', new THREE.BufferAttribute(strand, 1));
   const m = new THREE.ShaderMaterial({
     uniforms: {
-      uTime: U.uTime, uReveal: U.uReveal, uPixelRatio: U.uPixelRatio,
+      uTime: U.uTime, uBulb: U.uBulb, uPixelRatio: U.uPixelRatio,
       uBeat: U.uBeat, uWave: U.uWave, uShow: U.uShow
     },
     vertexShader: `
       attribute vec3 aColor; attribute float aSize; attribute float aPhase;
       attribute float aU; attribute float aStrand;
-      uniform float uTime; uniform float uReveal; uniform float uPixelRatio;
+      uniform float uTime; uniform float uBulb; uniform float uPixelRatio;
       uniform float uBeat; uniform float uWave; uniform float uShow;
       varying vec3 vColor; varying float vA;
       void main() {
-        float intro = smoothstep(0.02, 0.22, uReveal - aU * 0.78);
+        float intro = smoothstep(-0.01, 0.02, uBulb - aU * 0.88 - fract(aPhase * 0.37) * 0.04);
         float tw = 0.5 + 0.5 * sin(uTime * 2.6 + aPhase * 2.3);
         float wave = uWave >= 0.0 ? exp(-pow((aU - uWave) * 9.0, 2.0)) * 1.6 : 0.0;
         float show = uShow > 0.5 ? (0.35 + 1.15 * pow(0.5 + 0.5 * sin(uTime * 6.0 - aU * 16.0 + aStrand * 1.4), 3.0)) : 0.0;
@@ -4589,8 +4741,7 @@ function makeBulbs() {
     `,
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
   });
-  const pts = new THREE.Points(g, m);
-  return { pts, g, m };
+  return { pts: new THREE.Points(g, m), g, m };
 }
 const bulbField = makeBulbs();
 scene.add(bulbField.pts);
@@ -4621,77 +4772,163 @@ function makeOrnaments() {
 }
 makeOrnaments();
 
-/* ================= 顶星与星轨 ================= */
-const starGroup = new THREE.Group();
-starGroup.position.set(0, STAR_Y, 0);
-scene.add(starGroup);
-
-const starShape = new THREE.Shape();
-for (let i = 0; i < 10; i++) {
-  const a = -Math.PI / 2 + i * Math.PI / 5;
-  const r = i % 2 === 0 ? 0.76 : 0.31;
-  const x = Math.cos(a) * r, y = Math.sin(a) * r;
-  if (i === 0) starShape.moveTo(x, y); else starShape.lineTo(x, y);
-}
-starShape.closePath();
-const starGeo = new THREE.ExtrudeGeometry(starShape, { depth: 0.13, bevelEnabled: true, bevelThickness: 0.045, bevelSize: 0.045, bevelSegments: 2 });
-starGeo.center();
-const starMat = new THREE.MeshStandardMaterial({
-  color: 0xffd98a, metalness: 0.75, roughness: 0.18,
-  emissive: 0xffbe55, emissiveIntensity: 1.35
-});
-const starMesh = new THREE.Mesh(starGeo, starMat);
-starGroup.add(starMesh);
-
+/* ================= 顶星重新设计：悬浮八芒星 + 宝石芯 + 光丝 + 星轨 ================= */
 function glowTexture() {
-  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const c = document.createElement('canvas'); c.width = c.height = 256;
   const g = c.getContext('2d');
-  const cx = 64, cy = 64;
-  const rg = g.createRadialGradient(cx, cy, 0, cx, cy, 64);
+  const cx = 128, cy = 128;
+  const rg = g.createRadialGradient(cx, cy, 0, cx, cy, 128);
   rg.addColorStop(0, 'rgba(255,255,255,1)');
-  rg.addColorStop(0.16, 'rgba(255,244,210,0.9)');
-  rg.addColorStop(0.45, 'rgba(255,205,120,0.25)');
+  rg.addColorStop(0.10, 'rgba(255,248,226,0.95)');
+  rg.addColorStop(0.30, 'rgba(255,214,140,0.32)');
   rg.addColorStop(1, 'rgba(255,190,100,0)');
-  g.fillStyle = rg; g.fillRect(0, 0, 128, 128);
-  g.strokeStyle = 'rgba(255,255,255,0.92)'; g.lineWidth = 2.4;
-  g.beginPath(); g.moveTo(cx, 4); g.lineTo(cx, 124); g.moveTo(4, cy); g.lineTo(124, cy); g.stroke();
-  g.lineWidth = 1.1;
+  g.fillStyle = rg; g.fillRect(0, 0, 256, 256);
+  g.strokeStyle = 'rgba(255,255,255,0.95)';
+  g.lineWidth = 3.2;
+  g.beginPath(); g.moveTo(cx, 6); g.lineTo(cx, 250); g.moveTo(6, cy); g.lineTo(250, cy); g.stroke();
+  g.lineWidth = 1.3; g.strokeStyle = 'rgba(255,240,200,0.72)';
   g.beginPath();
-  g.moveTo(cx - 26, cy - 26); g.lineTo(cx + 26, cy + 26);
-  g.moveTo(cx + 26, cy - 26); g.lineTo(cx - 26, cy + 26);
+  g.moveTo(cx - 62, cy - 62); g.lineTo(cx + 62, cy + 62);
+  g.moveTo(cx + 62, cy - 62); g.lineTo(cx - 62, cy + 62);
   g.stroke();
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
+const flareTex = glowTexture();
+
+const starGroup = new THREE.Group();
+starGroup.position.set(0, STAR_Y, 0);
+scene.add(starGroup);
+
+function makeOctagram(outerLong, outerMid, inner, depth) {
+  const s = new THREE.Shape();
+  for (let i = 0; i < 16; i++) {
+    const a = -Math.PI / 2 + i * Math.PI / 8;
+    const r = i % 2 === 0 ? (i % 4 === 0 ? outerLong : outerMid) : inner;
+    const x = Math.cos(a) * r, y = Math.sin(a) * r;
+    if (i === 0) s.moveTo(x, y); else s.lineTo(x, y);
+  }
+  s.closePath();
+  const geo = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: true, bevelThickness: 0.028, bevelSize: 0.028, bevelSegments: 2 });
+  geo.center();
+  return geo;
+}
+const starMat = new THREE.MeshStandardMaterial({
+  color: 0xffdf9c, metalness: 0.78, roughness: 0.16,
+  emissive: 0xffbe55, emissiveIntensity: 1.05
+});
+const starMesh = new THREE.Mesh(makeOctagram(0.92, 0.58, 0.24, 0.10), starMat);
+starGroup.add(starMesh);
+
+const starInnerMat = new THREE.MeshStandardMaterial({
+  color: 0xfff6e0, metalness: 0.55, roughness: 0.12,
+  emissive: 0xffe3a8, emissiveIntensity: 1.35
+});
+const starInner = new THREE.Mesh(makeOctagram(0.64, 0.40, 0.17, 0.06), starInnerMat);
+starInner.rotation.z = Math.PI / 8;
+starInner.position.z = 0.07;
+starGroup.add(starInner);
+
+const gemMat = new THREE.MeshStandardMaterial({
+  color: 0xffffff, metalness: 0.1, roughness: 0.05,
+  emissive: 0xffefc8, emissiveIntensity: 1.6
+});
+const starGem = new THREE.Mesh(new THREE.OctahedronGeometry(0.20, 0), gemMat);
+starGem.position.z = 0.12;
+starGroup.add(starGem);
+
 const starSprite = new THREE.Sprite(new THREE.SpriteMaterial({
-  map: glowTexture(), color: 0xffe4a8, transparent: true,
+  map: flareTex, color: 0xffdc98, transparent: true, opacity: 0.66,
   blending: THREE.AdditiveBlending, depthWrite: false
 }));
-starSprite.scale.set(2.8, 2.8, 1);
+starSprite.scale.set(2.2, 2.2, 1);
 starGroup.add(starSprite);
 
+/* 星下光环与连接树尖的光丝 */
+const starHalo = new THREE.Mesh(
+  new THREE.TorusGeometry(0.44, 0.010, 8, 72),
+  new THREE.MeshBasicMaterial({ color: 0xffd98a, transparent: true, opacity: 0.62, blending: THREE.AdditiveBlending, depthWrite: false })
+);
+starHalo.rotation.x = Math.PI / 2;
+starHalo.position.y = -0.62;
+starGroup.add(starHalo);
+
+const tetherLen = STAR_Y - 0.48 - Y_TOP;
+const tetherMat = new THREE.ShaderMaterial({
+  uniforms: { uTime: U.uTime, uSigil: U.uSigil },
+  vertexShader: `
+    varying vec2 vUv;
+    void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
+  `,
+  fragmentShader: `
+    uniform float uTime; uniform float uSigil;
+    varying vec2 vUv;
+    void main() {
+      float flow = pow(0.5 + 0.5 * sin(vUv.y * 10.0 - uTime * 3.2), 3.0);
+      float fade = smoothstep(0.0, 0.35, vUv.y) * (1.0 - smoothstep(0.82, 1.0, vUv.y));
+      gl_FragColor = vec4(1.0, 0.88, 0.62, (0.16 + flow * 0.45) * fade * uSigil);
+    }
+  `,
+  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide
+});
+const tether = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.045, Math.max(0.2, tetherLen), 10, 1, true), tetherMat);
+tether.position.set(0, Y_TOP + tetherLen * 0.5, 0);
+scene.add(tether);
+
+/* 三条倾斜星轨与轨上小星 */
 const orbitRings = [];
-for (let i = 0; i < 2; i++) {
+const orbitSparks = [];
+for (let i = 0; i < 3; i++) {
   const ring = new THREE.Mesh(
-    new THREE.TorusGeometry(0.95 + i * 0.28, 0.011 + i * 0.003, 8, 96),
-    new THREE.MeshBasicMaterial({ color: i === 0 ? 0xffd98a : 0x8fe3ff, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false })
+    new THREE.TorusGeometry(1.06 + i * 0.27, 0.010 - i * 0.002, 8, 96),
+    new THREE.MeshBasicMaterial({
+      color: i === 1 ? 0x8fe3ff : 0xffd98a, transparent: true,
+      opacity: 0.44 - i * 0.07, blending: THREE.AdditiveBlending, depthWrite: false
+    })
   );
-  ring.rotation.x = 1.12 + i * 0.36;
-  ring.rotation.y = i * 0.6;
+  ring.rotation.set(1.08 + i * 0.42, i * 0.55, i * 0.3);
   starGroup.add(ring);
   orbitRings.push(ring);
+  const dot = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: flareTex, color: i === 1 ? 0xa8ecff : 0xffe4a8, transparent: true,
+    opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false
+  }));
+  dot.scale.set(0.42, 0.42, 1);
+  starGroup.add(dot);
+  orbitSparks.push(dot);
 }
 
-/* ================= 底部雪丘 + 星尘漩涡（无树干 / 无礼物） ================= */
+/* 星愿光柱（点击顶星时升空） */
+const wishMat = new THREE.ShaderMaterial({
+  uniforms: { uWish: { value: 0 }, uTime: U.uTime },
+  vertexShader: `
+    varying vec2 vUv;
+    void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
+  `,
+  fragmentShader: `
+    uniform float uWish; uniform float uTime;
+    varying vec2 vUv;
+    void main() {
+      float rise = smoothstep(vUv.y - 0.14, vUv.y + 0.02, uWish);
+      float fade = (1.0 - vUv.y) * rise;
+      float wave = 0.7 + 0.3 * sin(vUv.y * 22.0 - uTime * 8.0);
+      gl_FragColor = vec4(1.0, 0.90, 0.68, fade * wave * uWish * 0.42);
+    }
+  `,
+  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide
+});
+const wishBeam = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.32, 15, 16, 1, true), wishMat);
+wishBeam.position.set(0, STAR_Y + 7.5, 0);
+wishBeam.visible = false;
+scene.add(wishBeam);
+
+/* ================= 底部雪丘 + 星尘漩涡 + 地面光阵 ================= */
 const mound = new THREE.Mesh(
   new THREE.CircleGeometry(6.2, 96),
   new THREE.ShaderMaterial({
     uniforms: { uColor: { value: new THREE.Color('#86c4f2') } },
-    vertexShader: `
-      varying vec2 vUv;
-      void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
-    `,
+    vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
     fragmentShader: `
       uniform vec3 uColor; varying vec2 vUv;
       void main() {
@@ -4706,6 +4943,45 @@ const mound = new THREE.Mesh(
 mound.rotation.x = -Math.PI / 2;
 mound.position.y = Y_BASE - 0.16;
 scene.add(mound);
+
+const sigilMat = new THREE.ShaderMaterial({
+  uniforms: {
+    uTime: U.uTime, uSigil: U.uSigil, uIntroRing: U.uIntroRing,
+    uGroundFlash: U.uGroundFlash, uColor: { value: new THREE.Color(theme.sigil) }
+  },
+  vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+  fragmentShader: `
+    uniform float uTime; uniform float uSigil; uniform float uIntroRing; uniform float uGroundFlash;
+    uniform vec3 uColor;
+    varying vec2 vUv;
+    void main() {
+      vec2 p = (vUv - 0.5) * 2.0;
+      float r = length(p);
+      if (r > 1.0) discard;
+      float a = atan(p.y, p.x);
+      float rot = uTime * 0.035;
+      float rings = 0.0;
+      for (int i = 1; i <= 5; i++) {
+        float rr = float(i) * 0.155;
+        rings += exp(-pow((r - rr) * 96.0, 2.0)) * (0.85 - float(i) * 0.11);
+      }
+      float ticks = pow(0.5 + 0.5 * sin(a * 24.0 + rot * 7.0), 22.0)
+                  * smoothstep(0.34, 0.46, r) * (1.0 - smoothstep(0.62, 0.78, r));
+      float inner = pow(0.5 + 0.5 * sin(a * 8.0 - rot * 5.0), 10.0)
+                  * exp(-pow((r - 0.22) * 44.0, 2.0));
+      float sweep = exp(-pow((r - uIntroRing) * 18.0, 2.0)) * (1.0 - uIntroRing) * 1.5;
+      float flash = exp(-r * r * 2.6) * uGroundFlash * 0.26;
+      float fade = 1.0 - smoothstep(0.72, 0.98, r);
+      float alpha = (rings * 0.26 + ticks * 0.05 + inner * 0.12 + sweep * 0.38 + flash) * fade * uSigil;
+      gl_FragColor = vec4(mix(uColor, vec3(0.95, 0.98, 1.0), clamp(uGroundFlash + sweep, 0.0, 1.0)), alpha);
+    }
+  `,
+  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
+});
+const sigil = new THREE.Mesh(new THREE.CircleGeometry(8.8, 96), sigilMat);
+sigil.rotation.x = -Math.PI / 2;
+sigil.position.y = Y_BASE - 0.19;
+scene.add(sigil);
 
 function makeSwirl() {
   const n = QUALITY.swirl;
@@ -4728,22 +5004,21 @@ function makeSwirl() {
   g.setAttribute('aPhase', new THREE.BufferAttribute(ph, 1));
   g.setAttribute('aRadius', new THREE.BufferAttribute(rr, 1));
   const m = new THREE.ShaderMaterial({
-    uniforms: { uTime: U.uTime, uPixelRatio: U.uPixelRatio, uBeat: U.uBeat, uReveal: U.uReveal },
+    uniforms: { uTime: U.uTime, uPixelRatio: U.uPixelRatio, uBeat: U.uBeat, uSigil: U.uSigil },
     vertexShader: `
       attribute vec3 aColor; attribute float aSize; attribute float aPhase; attribute float aRadius;
-      uniform float uTime; uniform float uPixelRatio; uniform float uBeat; uniform float uReveal;
+      uniform float uTime; uniform float uPixelRatio; uniform float uBeat; uniform float uSigil;
       varying vec3 vColor; varying float vA;
       void main() {
         float speed = 0.75 / (0.6 + aRadius * 0.22);
         float a = aPhase + uTime * speed;
         vec3 p = vec3(cos(a) * aRadius, position.y + sin(uTime * 0.8 + aPhase * 3.0) * 0.04, sin(a) * aRadius);
-        float spread = smoothstep(0.0, 0.7, uReveal);
-        p.xz *= mix(0.15, 1.0, spread);
+        p.xz *= mix(0.15, 1.0, uSigil);
         vec4 mv = modelViewMatrix * vec4(p, 1.0);
         gl_Position = projectionMatrix * mv;
         gl_PointSize = clamp(aSize * uPixelRatio * (110.0 / max(1.0, -mv.z)) * (1.0 + uBeat * 0.18), 1.0, 7.0);
         vColor = aColor;
-        vA = spread * (0.14 + 0.14 * pow(0.5 + 0.5 * sin(uTime * 1.9 + aPhase * 4.0), 2.0)) * (1.0 - smoothstep(3.2, 6.8, aRadius));
+        vA = uSigil * (0.14 + 0.14 * pow(0.5 + 0.5 * sin(uTime * 1.9 + aPhase * 4.0), 2.0)) * (1.0 - smoothstep(3.2, 6.8, aRadius));
       }
     `,
     fragmentShader: `
@@ -4760,70 +5035,107 @@ function makeSwirl() {
 }
 makeSwirl();
 
-const groundHalo = new THREE.Mesh(
-  new THREE.CircleGeometry(7.4, 96),
-  new THREE.ShaderMaterial({
-    uniforms: { uColor: { value: new THREE.Color('#ffd98a') } },
-    vertexShader: `
-      varying vec2 vUv;
-      void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
-    `,
-    fragmentShader: `
-      uniform vec3 uColor; varying vec2 vUv;
-      void main() {
-        float r = length(vUv - 0.5) * 2.0;
-        float ring = exp(-pow((r - 0.62) * 7.0, 2.0));
-        gl_FragColor = vec4(uColor, ring * (1.0 - smoothstep(0.85, 1.0, r)) * 0.11);
-      }
-    `,
-    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
-  })
-);
-groundHalo.rotation.x = -Math.PI / 2;
-groundHalo.position.y = Y_BASE - 0.18;
-scene.add(groundHalo);
-
-/* ================= 出场星陨 + 冲击波 ================= */
+/* ================= 开场星陨拖尾与冲击环池 ================= */
 const fallingStar = new THREE.Sprite(new THREE.SpriteMaterial({
-  map: starSprite.material.map, color: 0xfff0c2, transparent: true,
+  map: flareTex, color: 0xfff0c2, transparent: true,
   blending: THREE.AdditiveBlending, depthWrite: false
 }));
-fallingStar.scale.set(2.4, 2.4, 1);
+fallingStar.scale.set(2.6, 2.6, 1);
 scene.add(fallingStar);
 
-const shockRing = new THREE.Mesh(
-  new THREE.RingGeometry(0.95, 1.08, 80),
-  new THREE.MeshBasicMaterial({ color: 0xffd98a, transparent: true, opacity: 0, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false })
-);
-scene.add(shockRing);
+const shockRingGeo = new THREE.RingGeometry(0.988, 1.0, 96);
+const shockRings = [];
+for (let i = 0; i < 10; i++) {
+  const r = new THREE.Mesh(shockRingGeo, new THREE.MeshBasicMaterial({
+    color: 0xffd98a, transparent: true, opacity: 0, side: THREE.DoubleSide,
+    blending: THREE.AdditiveBlending, depthWrite: false
+  }));
+  r.visible = false;
+  scene.add(r);
+  shockRings.push({ mesh: r, t: -1, dur: 0.9, from: 0.2, to: 4.0, opacity: 0.55 });
+}
+function spawnShock(x, y, z, from, to, dur, colorHex, opacity = 0.55) {
+  const slot = shockRings.find(s => s.t < 0) || shockRings[0];
+  slot.t = 0; slot.dur = dur; slot.from = from; slot.to = to; slot.opacity = opacity;
+  slot.mesh.position.set(x, y, z);
+  slot.mesh.material.color.set(colorHex || '#ffd98a');
+  slot.mesh.visible = true;
+}
+function updateShocks(wallDt) {
+  for (const s of shockRings) {
+    if (s.t < 0) continue;
+    s.t += wallDt;
+    const p = s.t / s.dur;
+    if (p >= 1) { s.t = -1; s.mesh.visible = false; continue; }
+    s.mesh.quaternion.copy(camera.quaternion);
+    s.mesh.scale.setScalar(lerp(s.from, s.to, easeOut(0, 1, p)));
+    s.mesh.material.opacity = Math.pow(1 - p, 2.2) * s.opacity;
+  }
+}
 
-/* ================= 烟花系统（锐利放射 + 亮芯拖尾） ================= */
-const MAX_SPARKS = 1600;
+/* 爆裂中心闪光池 */
+const flashSprites = [];
+for (let i = 0; i < 8; i++) {
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: flareTex, color: 0xffffff, transparent: true, opacity: 0,
+    blending: THREE.AdditiveBlending, depthWrite: false
+  }));
+  sp.visible = false;
+  scene.add(sp);
+  flashSprites.push({ sp, t: -1, dur: 0.36, size: 3.2 });
+}
+function spawnFlash(x, y, z, size, colorHex) {
+  const slot = flashSprites.find(s => s.t < 0) || flashSprites[0];
+  slot.t = 0; slot.dur = 0.36; slot.size = size;
+  slot.sp.position.set(x, y, z);
+  slot.sp.material.color.set(colorHex || '#fff3d6');
+  slot.sp.visible = true;
+}
+function updateFlashes(wallDt) {
+  for (const f of flashSprites) {
+    if (f.t < 0) continue;
+    f.t += wallDt;
+    const p = f.t / f.dur;
+    if (p >= 1) { f.t = -1; f.sp.visible = false; continue; }
+    const sc = f.size * (0.35 + easeOut(0, 1, p) * 1.1);
+    f.sp.scale.set(sc, sc, 1);
+    f.sp.material.opacity = Math.pow(1 - p, 1.7);
+  }
+}
+
+/* ================= 烟花系统：升空火箭 + 斐波那契菊花 + 二次爆裂 + 冲击环 ================= */
+const MAX_SPARKS = 2800;
 const sparkPos = new Float32Array(MAX_SPARKS * 3);
-const sparkPrev = new Float32Array(MAX_SPARKS * 3);
 const sparkCol = new Float32Array(MAX_SPARKS * 3);
+const sparkSize = new Float32Array(MAX_SPARKS);
 const sparks = [];
+const rockets = [];
+const scheduled = [];
 const sparkGeo = new THREE.BufferGeometry();
 sparkGeo.setAttribute('position', new THREE.BufferAttribute(sparkPos, 3));
 sparkGeo.setAttribute('aColor', new THREE.BufferAttribute(sparkCol, 3));
+sparkGeo.setAttribute('aSize', new THREE.BufferAttribute(sparkSize, 1));
 const sparkMat = new THREE.ShaderMaterial({
   uniforms: { uPixelRatio: U.uPixelRatio },
   vertexShader: `
-    attribute vec3 aColor; uniform float uPixelRatio;
+    attribute vec3 aColor; attribute float aSize; uniform float uPixelRatio;
     varying vec3 vColor;
     void main() {
       vec4 mv = modelViewMatrix * vec4(position, 1.0);
       gl_Position = projectionMatrix * mv;
-      gl_PointSize = clamp(3.2 * uPixelRatio * (150.0 / max(1.0, -mv.z)), 1.5, 9.0);
+      gl_PointSize = clamp(aSize * uPixelRatio * (150.0 / max(1.0, -mv.z)), 1.4, 11.0);
       vColor = aColor;
     }
   `,
   fragmentShader: `
     varying vec3 vColor;
     void main() {
-      float r = length(gl_PointCoord - 0.5) * 2.0;
+      vec2 p = (gl_PointCoord - 0.5) * 2.0;
+      float r = length(p);
       if (r > 1.0) discard;
-      gl_FragColor = vec4(vColor * 1.5, exp(-r * r * 12.0));
+      float core = exp(-r * r * 16.0);
+      float cr = (exp(-abs(p.x) * 24.0) * exp(-abs(p.y) * 3.0) + exp(-abs(p.y) * 24.0) * exp(-abs(p.x) * 3.0)) * 0.38;
+      gl_FragColor = vec4(vColor * 1.45, clamp(core + cr, 0.0, 1.0));
     }
   `,
   transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
@@ -4838,72 +5150,140 @@ const trailGeo = new THREE.BufferGeometry();
 trailGeo.setAttribute('position', new THREE.BufferAttribute(trailPos, 3));
 trailGeo.setAttribute('aColor', new THREE.BufferAttribute(trailCol, 3));
 const trailMat = new THREE.ShaderMaterial({
-  vertexShader: `
-    attribute vec3 aColor; varying vec3 vColor;
-    void main() { vColor = aColor; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
-  `,
-  fragmentShader: `
-    varying vec3 vColor;
-    void main() { gl_FragColor = vec4(vColor * 1.3, 0.72); }
-  `,
+  vertexShader: `attribute vec3 aColor; varying vec3 vColor; void main() { vColor = aColor; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+  fragmentShader: `varying vec3 vColor; void main() { gl_FragColor = vec4(vColor * 1.35, 0.78); }`,
   transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
 });
 const trailLines = new THREE.LineSegments(trailGeo, trailMat);
 trailLines.frustumCulled = false;
 scene.add(trailLines);
 
-function burst(x, y, z, count = 130, power = 1) {
-  const c1 = paletteColor(theme.bulbs, Math.random());
-  const c2 = paletteColor(theme.bulbs, Math.random() + 0.35);
-  for (let i = 0; i < count && sparks.length < MAX_SPARKS; i++) {
-    const th = Math.random() * Math.PI * 2, ph = Math.acos(rand(-1, 1));
-    const sp = rand(2.6, 7.2) * power;
-    const dx = Math.sin(ph) * Math.cos(th), dy = Math.cos(ph), dz = Math.sin(ph) * Math.sin(th);
-    sparks.push({
-      x, y, z, vx: dx * sp, vy: dy * sp, vz: dz * sp,
-      life: 0, max: rand(0.85, 1.55),
-      c: Math.random() < 0.6 ? c1 : c2
-    });
-  }
-  beatPulse = Math.max(beatPulse, 0.7);
+function addSpark(x, y, z, vx, vy, vz, life, max, c, size, drag, gravity) {
+  if (sparks.length >= MAX_SPARKS) return;
+  sparks.push({ x, y, z, px: x, py: y, pz: z, vx, vy, vz, life: 0, max, c, size, drag, gravity });
 }
 
-function updateSparks(dt) {
+function explode(x, y, z, power = 1, variant = 0) {
+  const c1 = paletteColor(theme.bulbs, Math.random());
+  const c2 = paletteColor(theme.bulbs, Math.random() + 0.38);
+  const c3 = new THREE.Color('#fff3d6');
+  const count = Math.round((lowPower ? 90 : 150) * power);
+  const golden = Math.PI * (3 - Math.sqrt(5));
+  const tiers = [0.58, 0.86, 1.16];
+
+  for (let i = 0; i < count; i++) {
+    let dx, dy, dz;
+    if (variant === 1 && i % 3 === 0) {
+      const a = golden * i;
+      dx = Math.cos(a); dy = rand(-0.08, 0.08); dz = Math.sin(a);
+    } else {
+      const yy = 1 - (i / Math.max(1, count - 1)) * 2;
+      const rr = Math.sqrt(Math.max(0, 1 - yy * yy));
+      const th = golden * i + rand(-0.05, 0.05);
+      dx = Math.cos(th) * rr; dy = yy; dz = Math.sin(th) * rr;
+    }
+    const sp = rand(3.4, 4.6) * tiers[i % 3] * power;
+    const col = i % 9 === 0 ? c3 : (Math.random() < 0.62 ? c1 : c2);
+    addSpark(x, y, z, dx * sp, dy * sp, dz * sp,
+      rand(0.95, 1.65), 1.6, col, rand(1.5, 2.6), 1.28, 1.35);
+  }
+  spawnShock(x, y, z, 0.25, 2.9 * power, 0.55, '#' + c1.getHexString(), 0.55);
+  spawnFlash(x, y, z, 2.8 * power, '#fff2d2');
+  U.uGroundFlash.value = Math.max(U.uGroundFlash.value, 0.55);
+  beatPulse = Math.max(beatPulse, 0.72);
+
+  if (power >= 0.95) {
+    const cx = rand(-2.2, 2.2), cy = rand(-0.9, 1.6);
+    scheduled.push({
+      t: 0.32,
+      fn: () => explode(x + cx, y + cy, z + rand(-1.5, 1.5), power * 0.52, 2)
+    });
+  }
+}
+
+function launchRocket(tx, ty, tz, power = 1) {
+  const sx = tx + rand(-1.4, 1.4), sy = Y_BASE - 0.8, sz = tz + rand(-1.2, 1.2);
+  const dur = rand(0.62, 0.92);
+  const c = new THREE.Color('#fff0c4');
+  rockets.push({ sx, sy, sz, tx, ty, tz, t: 0, dur, power, c, emit: 0 });
+}
+
+function burst(x, y, z, count = 150, power = 1) {
+  launchRocket(x, y, z, power);
+}
+
+function updateFireworks(wallDt) {
+  for (let i = rockets.length - 1; i >= 0; i--) {
+    const r = rockets[i];
+    r.t += wallDt;
+    const p = clamp(r.t / r.dur, 0, 1);
+    const e = 1 - Math.pow(1 - p, 1.7);
+    const x = lerp(r.sx, r.tx, e), y = lerp(r.sy, r.ty, e), z = lerp(r.sz, r.tz, e);
+    r.emit += wallDt;
+    while (r.emit > 0.016) {
+      r.emit -= 0.016;
+      addSpark(x + rand(-0.05, 0.05), y + rand(-0.05, 0.05), z + rand(-0.05, 0.05),
+        rand(-0.5, 0.5), rand(-1.4, -0.5), rand(-0.5, 0.5),
+        0, rand(0.22, 0.42), new THREE.Color('#ffdf9c'), rand(1.1, 2.0), 2.2, 0.6);
+    }
+    addSpark(x, y, z, 0, 0, 0, 0, 0.04, new THREE.Color('#fff7e0'), 3.4, 0, 0);
+    if (p >= 1) {
+      rockets.splice(i, 1);
+      explode(r.tx, r.ty, r.tz, r.power, Math.random() < 0.45 ? 1 : 0);
+    }
+  }
+  for (let i = scheduled.length - 1; i >= 0; i--) {
+    scheduled[i].t -= wallDt;
+    if (scheduled[i].t <= 0) { const fn = scheduled[i].fn; scheduled.splice(i, 1); fn(); }
+  }
+}
+
+function updateSparks(wallDt) {
+  const step = Math.min(wallDt, 0.12);
   let n = 0, t = 0;
   for (let i = sparks.length - 1; i >= 0; i--) {
     const s = sparks[i];
-    s.life += dt;
+    s.life += wallDt;
     if (s.life >= s.max) sparks.splice(i, 1);
   }
+  const stretch = 1.85;
   for (const s of sparks) {
     const a = 1 - s.life / s.max;
-    const fade = Math.pow(a, 1.4);
-    sparkPrev[n * 3] = s.x; sparkPrev[n * 3 + 1] = s.y; sparkPrev[n * 3 + 2] = s.z;
-    s.vx *= 1 - dt * 1.15; s.vy = s.vy * (1 - dt * 1.15) - dt * 1.1; s.vz *= 1 - dt * 1.15;
-    s.x += s.vx * dt; s.y += s.vy * dt; s.z += s.vz * dt;
+    const fade = Math.pow(a, 1.35);
+    s.px = s.x; s.py = s.y; s.pz = s.z;
+    const damp = Math.max(0, 1 - step * s.drag);
+    s.vx *= damp; s.vy = s.vy * damp - step * s.gravity; s.vz *= damp;
+    s.x += s.vx * step; s.y += s.vy * step; s.z += s.vz * step;
     sparkPos[n * 3] = s.x; sparkPos[n * 3 + 1] = s.y; sparkPos[n * 3 + 2] = s.z;
+    sparkSize[n] = s.size * (0.55 + fade * 0.65);
     sparkCol[n * 3] = s.c.r * fade; sparkCol[n * 3 + 1] = s.c.g * fade; sparkCol[n * 3 + 2] = s.c.b * fade;
-    trailPos[t] = sparkPrev[n * 3]; trailPos[t + 1] = sparkPrev[n * 3 + 1]; trailPos[t + 2] = sparkPrev[n * 3 + 2];
+    trailPos[t] = s.x - s.vx * step * stretch; trailPos[t + 1] = s.y - s.vy * step * stretch; trailPos[t + 2] = s.z - s.vz * step * stretch;
     trailPos[t + 3] = s.x; trailPos[t + 4] = s.y; trailPos[t + 5] = s.z;
-    trailCol[t] = s.c.r * fade; trailCol[t + 1] = s.c.g * fade; trailCol[t + 2] = s.c.b * fade;
-    trailCol[t + 3] = s.c.r * fade * 0.25; trailCol[t + 4] = s.c.g * fade * 0.25; trailCol[t + 5] = s.c.b * fade * 0.25;
+    trailCol[t] = s.c.r * fade * 0.18; trailCol[t + 1] = s.c.g * fade * 0.18; trailCol[t + 2] = s.c.b * fade * 0.18;
+    trailCol[t + 3] = s.c.r * fade; trailCol[t + 4] = s.c.g * fade; trailCol[t + 5] = s.c.b * fade;
     n++; t += 6;
   }
   sparkGeo.setDrawRange(0, n);
   trailGeo.setDrawRange(0, n * 2);
   sparkGeo.attributes.position.needsUpdate = true;
   sparkGeo.attributes.aColor.needsUpdate = true;
+  sparkGeo.attributes.aSize.needsUpdate = true;
   trailGeo.attributes.position.needsUpdate = true;
   trailGeo.attributes.aColor.needsUpdate = true;
 }
 
 /* ================= 状态与动画时间轴 ================= */
-let introT = STATIC || reduced ? 10 : 0;
 let introStart = performance.now();
+let introT = STATIC || reduced ? INTRO_DUR + 1 : 0;
 let elapsed = 0;
 let beatPulse = 0;
 let showT = -1;
 let waveT = -1;
+let wishT = -1;
+let autoFireTimer = 4.0;
+let userInteracted = false;
+let cometBurstDone = false;
+let finaleDone = false;
 let toastTimer = 0;
 
 const toastEl = document.getElementById('toast');
@@ -4918,16 +5298,25 @@ function replayIntro() {
   introStart = performance.now();
   introT = 0;
   U.uReveal.value = 0;
-  showT = -1;
-  waveT = -1;
-  sparks.length = 0;
+  U.uBulb.value = 0;
+  U.uSigil.value = 0;
+  U.uIntroRing.value = 1.4;
+  U.uGroundFlash.value = 0;
+  showT = -1; waveT = -1; wishT = -1;
+  sparks.length = 0; rockets.length = 0; scheduled.length = 0;
+  for (const s of shockRings) { s.t = -1; s.mesh.visible = false; }
+  for (const f of flashSprites) { f.t = -1; f.sp.visible = false; }
+  cometBurstDone = false;
+  finaleDone = false;
+  userInteracted = false;
   toast('开场重播');
 }
 
 function startLightShow() {
   showT = 0;
   U.uShow.value = 1;
-  toast('灯光秀 · 6 秒');
+  autoFireTimer = 0.2;
+  toast('灯光秀 · 8 秒');
 }
 
 function setTheme(idx) {
@@ -4937,6 +5326,9 @@ function setTheme(idx) {
   skyMat.uniforms.uTop.value.set(theme.skyTop);
   skyMat.uniforms.uMid.value.set(theme.skyMid);
   skyMat.uniforms.uBot.value.set(theme.skyBot);
+  skyMat.uniforms.uNeb1.value.set(theme.neb1);
+  skyMat.uniforms.uNeb2.value.set(theme.neb2);
+  sigilMat.uniforms.uColor.value.set(theme.sigil);
   scene.background.set(theme.skyMid);
   bodyMat.uniforms.uLow.value.set(theme.foliage[0]);
   bodyMat.uniforms.uHigh.value.set(theme.foliage[2]);
@@ -5025,7 +5417,7 @@ function toggleMusic() {
   toast(musicOn ? '音乐开启 · Jingle Bells' : '音乐关闭');
 }
 
-/* ================= 指针交互（点击 / 悬停 / 长按蓄力） ================= */
+/* ================= 指针交互 ================= */
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
 let downX = 0, downY = 0, downTime = 0, held = false, chargeT = 0, chargeX = 0, chargeY = 0, dragging = false;
@@ -5046,27 +5438,27 @@ function hitTest(clientX, clientY) {
   return null;
 }
 
-function launchScreenFirework(sx, sy, power) {
+function screenPoint(sx, sy, dist = 16) {
   const v = new THREE.Vector3((sx / innerWidth) * 2 - 1, -(sy / innerHeight) * 2 + 1, 0.5).unproject(camera);
   const dir = v.sub(camera.position).normalize();
-  const dist = clamp(14 / Math.abs(dir.z), 11, 28);
-  const p = camera.position.clone().addScaledVector(dir, dist);
-  burst(p.x, p.y, p.z, Math.round(150 * power), power);
+  return camera.position.clone().addScaledVector(dir, clamp(dist / Math.max(0.2, Math.abs(dir.z)), 11, 30));
 }
 
 canvas.addEventListener('pointerdown', e => {
   downX = e.clientX; downY = e.clientY; downTime = performance.now();
   chargeX = e.clientX; chargeY = e.clientY;
   held = true; chargeT = 0; dragging = false;
+  userInteracted = true;
 });
 canvas.addEventListener('pointermove', e => {
   if (held && Math.hypot(e.clientX - downX, e.clientY - downY) > 8) dragging = true;
-  if (!held && introT > 2.2) {
+  if (!held && introT > 3.0) {
     const h = hitTest(e.clientX, e.clientY);
     canvas.style.cursor = h ? 'pointer' : 'grab';
     ornaments.forEach(o => o.hover = 0);
     if (h && h.type === 'ornament') ornaments[h.index].hover = 1;
-    starMat.emissiveIntensity = h && h.type === 'star' ? 2.4 : 1.35;
+    starMat.emissiveIntensity = h && h.type === 'star' ? 1.9 : 1.05;
+    starInnerMat.emissiveIntensity = h && h.type === 'star' ? 2.2 : 1.35;
   }
 });
 canvas.addEventListener('pointerup', e => {
@@ -5077,23 +5469,31 @@ canvas.addEventListener('pointerup', e => {
   if (dragging) return;
   const h = hitTest(e.clientX, e.clientY);
   if (chargeT >= 0.55) {
-    launchScreenFirework(e.clientX, e.clientY, 1.4);
-    toast('蓄力烟花');
+    const p = screenPoint(e.clientX, e.clientY);
+    launchRocket(p.x, p.y, p.z, 1.45);
+    toast('蓄力礼花');
   } else if (h && h.type === 'star') {
-    burst(0, STAR_Y, 0, 170, 1.15);
+    wishT = 0; wishBeam.visible = true;
+    launchRocket(-3.5, 5.5, -2.0, 1.1);
+    scheduled.push({ t: 0.25, fn: () => launchRocket(3.8, 6.2, -1.5, 1.1) });
+    spawnShock(0, STAR_Y, 0, 0.3, 3.6, 0.85, '#ffe4a8', 0.60);
+    spawnFlash(0, STAR_Y, 0, 2.4, '#fff6dc');
     waveT = 0;
     toast('星愿点亮');
   } else if (h && h.type === 'ornament') {
     const o = ornaments[h.index];
     o.pulse = 1;
-    burst(o.x, o.y, o.z, 110, 0.85);
+    spawnShock(o.x, o.y, o.z, 0.1, 1.4, 0.50, '#' + o.color.getHexString(), 0.50);
+    launchRocket(o.x, o.y + 2.6, o.z, 0.72);
     waveT = o.u;
     toast('挂饰 · 星光回响');
   } else if (dur < 0.35) {
-    launchScreenFirework(e.clientX, e.clientY, 0.95);
+    const p = screenPoint(e.clientX, e.clientY);
+    launchRocket(p.x, p.y, p.z, 0.95);
   }
 });
 canvas.addEventListener('pointercancel', () => { held = false; chargeEl.classList.remove('show'); });
+canvas.addEventListener('wheel', () => { userInteracted = true; }, { passive: true });
 
 /* ================= UI 与快捷键 ================= */
 const bShow = document.getElementById('btn-show');
@@ -5101,7 +5501,7 @@ const bMusic = document.getElementById('btn-music');
 bShow.onclick = () => { startLightShow(); bShow.classList.add('on'); };
 document.getElementById('btn-replay').onclick = replayIntro;
 document.getElementById('btn-fire').onclick = () => {
-  burst(rand(-4, 4), rand(1, 7), rand(-3, 3), 160, 1.1);
+  launchRocket(rand(-5, 5), rand(2.5, 7.5), rand(-4, 2), 1.15);
 };
 bMusic.onclick = toggleMusic;
 document.getElementById('btn-theme').onclick = () => setTheme(themeIdx + 1);
@@ -5112,7 +5512,7 @@ document.getElementById('btn-full').onclick = () => {
 window.addEventListener('keydown', e => {
   if (e.repeat) return;
   const k = e.key.toLowerCase();
-  if (k === ' ') { e.preventDefault(); burst(rand(-4, 4), rand(1, 7), rand(-3, 3), 160, 1.1); }
+  if (k === ' ') { e.preventDefault(); launchRocket(rand(-5, 5), rand(2.5, 7.5), rand(-4, 2), 1.15); }
   else if (k === 'm') toggleMusic();
   else if (k === 'l') startLightShow();
   else if (k === 'r') replayIntro();
@@ -5120,10 +5520,10 @@ window.addEventListener('keydown', e => {
   else if (k === '1') setTheme(0);
   else if (k === '2') setTheme(1);
   else if (k === '3') setTheme(2);
-  else if (k === 'arrowleft') camera.position.x -= 1.2;
-  else if (k === 'arrowright') camera.position.x += 1.2;
-  else if (k === 'arrowup') camera.position.y = clamp(camera.position.y + 0.9, -4, 12);
-  else if (k === 'arrowdown') camera.position.y = clamp(camera.position.y - 0.9, -4, 12);
+  else if (k === 'arrowleft') { camera.position.x -= 1.2; userInteracted = true; }
+  else if (k === 'arrowright') { camera.position.x += 1.2; userInteracted = true; }
+  else if (k === 'arrowup') { camera.position.y = clamp(camera.position.y + 0.9, -4, 12); userInteracted = true; }
+  else if (k === 'arrowdown') { camera.position.y = clamp(camera.position.y - 0.9, -4, 12); userInteracted = true; }
 });
 
 /* ================= 尺寸自适应 ================= */
@@ -5175,19 +5575,32 @@ function animate() {
   U.uTime.value = elapsed;
   beatPulse = Math.max(0, beatPulse - dt * 2.4);
   U.uBeat.value = beatPulse;
+  U.uGroundFlash.value = Math.max(0, U.uGroundFlash.value - wallDt * 1.5);
 
-  /* 出场时间轴 */
-  const reveal = reduced ? 1 : smooth(0.55, 2.55, introT);
+  /* 分幕出场时间轴（8.4 秒） */
+  // 幕 1: 0.0–1.6 星陨落顶；幕 2: 1.6–3.0 地脉光阵展开；
+  // 幕 3: 2.1–5.5 星尘聚合生树；幕 4: 3.9–6.9 灯串逐颗点亮；幕 5: 6.0–8.4 顶星加冕与礼花
+  const reveal = reduced ? 1 : smooth(2.1, 5.5, introT);
+  const bulbReveal = reduced ? 1 : smooth(3.9, 6.9, introT);
   U.uReveal.value = reveal;
+  U.uBulb.value = bulbReveal;
+  U.uSigil.value = reduced ? 1 : smooth(1.55, 3.1, introT);
+  U.uIntroRing.value = reduced ? 1.4 : clamp((introT - 1.55) / 2.2, 0, 1) * 1.2;
+
   if (showT >= 0) {
     showT += wallDt;
-    bShow.classList.toggle('on', showT < 6.2);
-    if (showT >= 6.2) { showT = -1; U.uShow.value = 0; }
+    bShow.classList.toggle('on', showT < 8.0);
+    if (showT >= 8.0) { showT = -1; U.uShow.value = 0; }
   }
   if (waveT >= 0) {
     waveT += wallDt * 0.85;
     U.uWave.value = waveT;
     if (waveT > 1.45) { waveT = -1; U.uWave.value = -1; }
+  }
+  if (wishT >= 0) {
+    wishT += wallDt * 0.72;
+    wishMat.uniforms.uWish.value = wishT;
+    if (wishT > 1.35) { wishT = -1; wishMat.uniforms.uWish.value = 0; wishBeam.visible = false; }
   }
   if (!reduced && musicOn) {
     musicTimer -= dt;
@@ -5199,43 +5612,100 @@ function animate() {
     }
   }
 
-  /* 星陨落顶与冲击波 */
-  if (!reduced && introT < 1.0) {
-    const p = clamp(introT / 0.62, 0, 1);
-    const e = p * p;
-    fallingStar.visible = true;
-    fallingStar.position.set(lerp(-2.6, 0, e), lerp(STAR_Y + 14, STAR_Y, e), lerp(-3, 0, e));
-    const sc = 2.0 + (1 - p) * 1.4;
-    fallingStar.scale.set(sc, sc, 1);
-    fallingStar.material.opacity = p > 0.62 ? clamp(1 - (introT - 0.62) / 0.25, 0, 1) : 1;
-    const sp = clamp((introT - 0.62) / 0.75, 0, 1);
-    shockRing.visible = sp > 0 && sp < 1;
-    shockRing.position.set(0, STAR_Y, 0);
-    shockRing.quaternion.copy(camera.quaternion);
-    shockRing.scale.setScalar(0.5 + sp * 8.5);
-    shockRing.material.opacity = (1 - sp) * 0.75;
-    if (introT >= 0.62 && introT - dt < 0.62) burst(0, STAR_Y, 0, 110, 0.9);
-  } else {
-    fallingStar.visible = false;
-    shockRing.visible = false;
+  /* 开场镜头推进：从稍远处缓缓推近并抬升，用户操作后立即交还控制 */
+  if (!reduced && !userInteracted && introT < 7.8) {
+    const p = smooth(0.0, 7.6, introT);
+    const baseD = fitDistance(lastAspect, lastHeight);
+    const d = lerp(baseD * 1.20, baseD, p);
+    camera.position.set(Math.sin(introT * 0.16) * 1.4 * (1 - p), lerp(2.8, 1.0, p), d);
+    camera.lookAt(controls.target);
   }
 
-  /* 顶星入场、自转与星轨 */
-  const starIn = reduced ? 1 : smooth(0.48, 1.15, introT);
-  starGroup.scale.setScalar(starIn * (1 + beatPulse * 0.06));
+  /* 幕 1：星陨落顶 + 撞击爆发 */
+  if (!reduced && introT < 1.9) {
+    const p = clamp(introT / 1.5, 0, 1);
+    const e = p * p;
+    fallingStar.visible = true;
+    fallingStar.position.set(lerp(-5.2, 0, e), lerp(STAR_Y + 16, STAR_Y + 0.35, e), lerp(-5.5, 0, e));
+    const sc = 2.4 + (1 - p) * 1.8;
+    fallingStar.scale.set(sc, sc, 1);
+    fallingStar.material.opacity = p > 0.84 ? clamp(1 - (introT - 1.26) / 0.4, 0, 1) : 1;
+    if (p > 0.05) {
+      for (let k = 0; k < 2; k++) {
+        addSpark(
+          fallingStar.position.x + rand(-0.25, 0.25), fallingStar.position.y + rand(-0.25, 0.25), fallingStar.position.z + rand(-0.25, 0.25),
+          rand(-0.6, 0.6), rand(-0.8, 0.4), rand(-0.6, 0.6),
+          0, rand(0.25, 0.55), new THREE.Color('#ffdf9c'), rand(1.0, 2.0), 1.6, 0.4
+        );
+      }
+    }
+    if (introT >= 1.5 && !cometBurstDone) {
+      cometBurstDone = true;
+      spawnShock(0, STAR_Y + 0.35, 0, 0.2, 4.8, 0.95, '#ffe4a8', 0.60);
+      spawnFlash(0, STAR_Y + 0.35, 0, 4.2, '#fff6dc');
+      spawnShock(0, Y_BASE, 0, 0.4, 6.0, 1.45, '#8fe3ff', 0.45);
+      explode(0, STAR_Y + 0.35, 0, 0.75, 1);
+      U.uGroundFlash.value = 0.8;
+      waveT = 0;
+    }
+  } else {
+    fallingStar.visible = false;
+  }
+
+  /* 幕 2：冲击波自上而下扫过树身 */
+  if (!reduced && introT >= 1.6 && introT <= 2.6) {
+    U.uWave.value = clamp(1 - (introT - 1.6) / 1.0, 0, 1);
+  } else if (waveT < 0) {
+    U.uWave.value = -1;
+  }
+
+  /* 幕 5：顶星旋降归位 + 星轨展开 + 结尾双礼花 */
+  const starIn = reduced ? 1 : smooth(5.9, 7.5, introT);
+  const starDrop = reduced ? 0 : (1 - smooth(5.9, 7.5, introT)) * 2.6;
+  starGroup.position.set(0, STAR_Y + starDrop, 0);
+  starGroup.scale.setScalar(starIn * (1 + beatPulse * 0.05));
   starMesh.quaternion.copy(camera.quaternion);
-  const ss = 2.8 + Math.sin(elapsed * 2.4) * 0.2 + beatPulse * 0.45;
+  starInner.quaternion.copy(camera.quaternion);
+  starInner.rotateZ(Math.PI / 8 + Math.sin(elapsed * 0.5) * 0.04);
+  starGem.rotation.y += dt * 1.2;
+  const ss = 2.2 + Math.sin(elapsed * 2.2) * 0.16 + beatPulse * 0.35 + (wishT >= 0 ? 0.6 : 0);
   starSprite.scale.set(ss, ss, 1);
+  starHalo.rotation.z += dt * 0.55;
   orbitRings.forEach((r, i) => {
-    r.rotation.z += dt * (i === 0 ? 0.5 : -0.36);
-    r.rotation.y += dt * (i === 0 ? 0.22 : -0.18);
-    r.scale.setScalar(smooth(1.8, 3.1, introT));
+    const speed = wishT >= 0 ? 2.2 : 1.0;
+    r.rotation.z += dt * (i === 0 ? 0.50 : i === 1 ? -0.36 : 0.28) * speed;
+    r.rotation.y += dt * (i === 0 ? 0.22 : i === 1 ? -0.18 : 0.14) * speed;
+    r.scale.setScalar(smooth(6.2, 7.6, introT));
+    const a = elapsed * (0.8 + i * 0.25) * speed + i * 2.1;
+    const rad = 1.06 + i * 0.27;
+    const local = new THREE.Vector3(Math.cos(a) * rad, 0, Math.sin(a) * rad).applyEuler(r.rotation);
+    orbitSparks[i].position.copy(local);
+    orbitSparks[i].material.opacity = 0.75 * smooth(6.2, 7.6, introT);
   });
 
-  /* 挂饰入场与悬停/点击反馈 */
+  if (!reduced && introT >= 7.2 && !finaleDone) {
+    finaleDone = true;
+    launchRocket(-6.5, 5.2, -2.5, 1.15);
+    scheduled.push({ t: 0.3, fn: () => launchRocket(6.8, 6.0, -3.0, 1.15) });
+    scheduled.push({ t: 0.9, fn: () => { waveT = 0; } });
+  }
+
+  /* 稳定态与灯秀的自动礼花节奏 */
+  if (!reduced && (showT >= 0 || introT >= INTRO_DUR)) {
+    autoFireTimer -= wallDt;
+    if (autoFireTimer <= 0) {
+      const side = Math.random() < 0.5 ? -1 : 1;
+      launchRocket(side * rand(5.5, 9.5), rand(2.5, 7.5), rand(-5.5, -1.0), showT >= 0 ? 1.05 : 0.72);
+      autoFireTimer = showT >= 0 ? rand(0.85, 1.25) : rand(5.5, 8.5);
+    }
+  }
+
+  /* 挂饰入场（弹性）与悬停/点击反馈 */
   for (let i = 0; i < ornaments.length; i++) {
     const o = ornaments[i];
-    const appear = reduced ? 1 : smooth(0.03, 0.22, U.uReveal.value - o.u * 0.78);
+    const t0 = 4.2 + o.u * 2.1;
+    const p = reduced ? 1 : clamp((introT - t0) / 0.55, 0, 1);
+    const appear = p < 1 ? (1 - Math.pow(1 - p, 3)) * (1 + Math.sin(p * Math.PI) * 0.28) : 1;
     o.pulse = Math.max(0, o.pulse - dt * 2.2);
     const s = o.size * appear * (1 + o.hover * 0.4 + o.pulse * 0.55);
     dummy.position.set(o.x, o.y + Math.sin(elapsed * 1.3 + i) * 0.018, o.z);
@@ -5245,7 +5715,7 @@ function animate() {
   }
   ornamentMesh.instanceMatrix.needsUpdate = true;
 
-  /* 蓄力烟花 */
+  /* 蓄力提示 */
   if (held && !dragging) {
     chargeT += wallDt;
     if (chargeT > 0.12) {
@@ -5257,13 +5727,17 @@ function animate() {
   }
 
   updateComets(elapsed);
-  updateSparks(dt);
+  updateFireworks(wallDt);
+  updateSparks(wallDt);
+  updateShocks(wallDt);
+  updateFlashes(wallDt);
   controls.update();
   composer.render();
 }
 document.getElementById('boot').classList.add('done');
 setTimeout(() => document.getElementById('boot').remove(), 800);
 animate();
+
 </script>
 </body>
 </html>
