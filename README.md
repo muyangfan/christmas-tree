@@ -2,6 +2,8 @@
 
 零依赖单文件互动圣诞树网页，基于原生 HTML / CSS / Canvas 2D / Web Audio 实现，无需构建或服务器，直接用浏览器打开 `christmas-tree.html` 即可。
 
+在线访问：https://muyangfan.github.io/christmas-tree/ （由 GitHub Pages 从 `main` 分支根目录部署，`index.html` 与 `christmas-tree.html` 内容一致，前者作为站点首页入口）。
+
 ## 视觉与结构
 
 - 11 层矢量松枝树冠：内冠暗层、双侧交叠针叶、次级分叉细针与冷白落霜，按深度与色阶批量绘制
