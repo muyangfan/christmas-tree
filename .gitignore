@@ -1,3 +1,6 @@
 .workbuddy/
 *.before-*.html
 _*.png
+preview-*.png
+searched-images/
+.chrome-*/
