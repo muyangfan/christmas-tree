@@ -9,17 +9,17 @@
 <link href="https://fonts.googleapis.com/css2?family=Poiret+One&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
   :root {
-    /* 深蓝星夜 + 极光 + 红绿金蓝多色霓虹 */
-    --bg: #07152b;
-    --bg-deep: #030916;
-    --surface: rgba(10, 24, 48, .8);
-    --ink: #f2f8ff;
-    --muted: #b8cde6;
-    --accent: #ffe3a3;
-    --accent-2: #9ecff0;
-    --accent-red: #e04855;
-    --line: rgba(158, 207, 240, .36);
-    --line-strong: rgba(255, 227, 163, .78);
+    /* 纯净深蓝星夜 + 红绿金蓝白经典圣诞灯色 */
+    --bg: #07142a;
+    --bg-deep: #030814;
+    --surface: rgba(8, 22, 46, .82);
+    --ink: #f4f9ff;
+    --muted: #bcd3ec;
+    --accent: #ffd97a;
+    --accent-2: #8fc9f2;
+    --accent-red: #e63946;
+    --line: rgba(143, 201, 242, .34);
+    --line-strong: rgba(255, 217, 122, .78);
     --radius: 0px;
     --shadow: 0 18px 54px rgba(0, 0, 0, .52);
 
@@ -252,7 +252,7 @@
   <div class="toolbar">
     <div class="segment" id="themes">
       <button data-theme="0" class="active">星夜</button>
-      <button data-theme="1">极光</button>
+      <button data-theme="1">冰晶</button>
       <button data-theme="2">红金</button>
     </div>
     <button class="btn" id="btnMusic">♪ 八音盒</button>
@@ -297,46 +297,43 @@
   if (reduced) document.body.classList.add('static');
   let W = 0, H = 0, DPR = 1, CX = 0, CY = 0;
 
-  /* ---------- 三套星夜配色：回归第一版的多色霓虹与极光，保留高密度工艺 ---------- */
+  /* ---------- 三套纯净夜色：无紫调、无极光，经典圣诞灯色 ---------- */
   const THEMES = [
     {
       name: '星夜华彩',
-      bg: ['#030916', '#07152b', '#0f2547'],
-      gold: '#ffe3a3', goldLine: '#9ecff0', ink: '#f2f8ff', muted: '#b8cde6',
-      surface: 'rgba(10, 24, 48, .8)', red: '#e04855',
-      needles: ['#123a2b', '#1a543c', '#25704e', '#329263', '#4bbd7d'],
-      frost: '#e6f6ff',
-      lights: ['#ffe9a8', '#ff5468', '#5cffb0', '#63d8ff', '#d58cff'],
-      ornaments: ['#ffd479', '#e04855', '#8fe6ff', '#c996ff', '#f4fbff'],
-      gifts: ['#d43845', '#217a55', '#e8c578', '#2f6fb5', '#8e4bb8'],
-      ribbon: '#ffe6b0', garland: '#cfe9ff',
-      aurora: ['rgba(72, 226, 198, .28)', 'rgba(96, 178, 255, .2)']
+      bg: ['#030814', '#07142a', '#10284a'],
+      gold: '#ffd97a', goldLine: '#8fc9f2', ink: '#f4f9ff', muted: '#bcd3ec',
+      surface: 'rgba(8, 22, 46, .82)', red: '#e63946',
+      needles: ['#0d3022', '#144730', '#1d6040', '#287d52', '#3ba46b'],
+      frost: '#eaf6ff',
+      lights: ['#ffe28a', '#ff4557', '#3ce88a', '#6cd8ff', '#fff5dc'],
+      ornaments: ['#ffd166', '#e63946', '#8fe6ff', '#fff6e0', '#4be89a'],
+      gifts: ['#d43341', '#1e7a52', '#e8bd68', '#2d6cb5', '#f0e6d2'],
+      ribbon: '#ffe2a0', garland: '#d6ecff'
     },
     {
-      name: '极光雪夜',
-      bg: ['#04101a', '#092236', '#133c54'],
+      name: '冰晶雪夜',
+      bg: ['#030d17', '#081e2f', '#12374f'],
       gold: '#e8f8ff', goldLine: '#8fd6e8', ink: '#f2fbff', muted: '#b6d8e4',
-      surface: 'rgba(10, 35, 52, .8)', red: '#e05a74',
-      needles: ['#133b3d', '#1b5454', '#24706d', '#31928b', '#4bc0b2'],
+      surface: 'rgba(8, 30, 47, .82)', red: '#d1495b',
+      needles: ['#11363a', '#194e50', '#226a68', '#2e8c86', '#46b8ae'],
       frost: '#f2fcff',
-      lights: ['#f4fdff', '#9ff0ff', '#6ce6c8', '#a8c4ff', '#ff9ec4'],
-      ornaments: ['#e8f8ff', '#9ff0ff', '#6ce6c8', '#ff9ec4', '#a8c4ff'],
-      gifts: ['#2a7490', '#d65570', '#b8e4ec', '#1f536e', '#5c8ea8'],
-      ribbon: '#e8f8ff', garland: '#b8f0ff',
-      aurora: ['rgba(122, 232, 240, .28)', 'rgba(150, 198, 255, .2)']
+      lights: ['#f4fdff', '#9ff0ff', '#6ce6c8', '#b8d4ff', '#fff2cf'],
+      ornaments: ['#e8f8ff', '#9ff0ff', '#6ce6c8', '#fff2cf', '#b8d4ff'],
+      gifts: ['#2a7490', '#c74b60', '#b8e4ec', '#1f536e', '#e8d9b8'],
+      ribbon: '#e8f8ff', garland: '#b8f0ff'
     },
     {
-      name: '经典红金',
-      bg: ['#080b18', '#14182e', '#242c48'],
-      gold: '#ffdd99', goldLine: '#e8b978', ink: '#fff5e4', muted: '#d6c3a8',
-      surface: 'rgba(29, 18, 51, .8)', red: '#d83240',
-      needles: ['#123a2a', '#1c5438', '#287049', '#35925b', '#4cbd75'],
+      name: '暖夜红金',
+      bg: ['#090610', '#191119', '#2b1c22'],
+      gold: '#ffd98c', goldLine: '#e8b978', ink: '#fff5e4', muted: '#d8c6ae',
+      surface: 'rgba(28, 18, 22, .84)', red: '#d83240',
+      needles: ['#123427', '#1a4d36', '#256947', '#328758', '#48af74'],
       frost: '#fff2dc',
-      lights: ['#ffe4a0', '#ff4d5e', '#5dff9f', '#ffc978', '#ff8ab8'],
-      ornaments: ['#ffd479', '#d83240', '#fff0c8', '#ff8ab8', '#7ce8a8'],
-      gifts: ['#d83240', '#1e6e49', '#e8be72', '#9b2c6a', '#3b3a78'],
-      ribbon: '#ffdf9c', garland: '#ffe4a8',
-      aurora: ['rgba(246, 186, 108, .2)', 'rgba(255, 220, 152, .14)']
+      lights: ['#ffe2a0', '#ff4252', '#5de89a', '#ffc46b', '#fff4dd'],
+      ornaments: ['#ffd479', '#d83240', '#fff0c8', '#ffb36b', '#7ce8a8'],
+      gifts: ['#d83240', '#1e6e49', '#e8be72', '#a83a32', '#f0e2c4'],
+      ribbon: '#ffdf9c', garland: '#ffe4a8'
     }
   ];
   let themeIndex = 0, theme = THEMES[0];
@@ -395,7 +392,7 @@
   const DEPTH_BANDS = 6, TIERS = 5, KINDS = 4;
 
   let segments = [], branchTips = [], lightBeads = [], ornaments = [], garlands = [], gifts3D = [];
-  let stars = [], snow = [], sparks = [], wishes = [], dust = [], bokeh = [];
+  let stars = [], snow = [], sparks = [], wishes = [], dust = [];
   const BUCKETS = Array.from({ length: DEPTH_BANDS }, () =>
     Array.from({ length: TIERS }, () => Array.from({ length: KINDS }, () => [])));
 
@@ -535,15 +532,15 @@
 
     // 礼物盒纳入同一 3D 坐标系，随树同步旋转
     gifts3D = [
-      { x: -136, y: -255, z: -108, w: 56, h: 46, d: 46, c: 0, seal: 1 },
-      { x: 92, y: -255, z: -114, w: 60, h: 50, d: 44, c: 2, seal: 0 },
-      { x: -60, y: -255, z: -152, w: 46, h: 36, d: 38, c: 0, seal: 0 },
-      { x: 30, y: -255, z: -148, w: 44, h: 34, d: 36, c: 2, seal: 1 },
-      { x: -194, y: -255, z: -52, w: 36, h: 30, d: 30, c: 1, seal: 0 },
-      { x: 156, y: -255, z: -58, w: 38, h: 30, d: 30, c: 4, seal: 0 },
-      { x: -26, y: -209, z: -116, w: 34, h: 26, d: 28, c: 4, seal: 1 },
-      { x: 68, y: -205, z: -60, w: 30, h: 24, d: 26, c: 1, seal: 0 },
-      { x: -110, y: -209, z: -46, w: 32, h: 26, d: 28, c: 3, seal: 0 }
+      { x: -142, y: -255, z: -108, w: 56, h: 46, d: 46, c: 0, seal: 1 },
+      { x: 108, y: -255, z: -114, w: 60, h: 50, d: 44, c: 2, seal: 0 },
+      { x: -84, y: -255, z: -152, w: 46, h: 36, d: 38, c: 0, seal: 0 },
+      { x: 78, y: -255, z: -148, w: 44, h: 34, d: 36, c: 2, seal: 1 },
+      { x: -196, y: -255, z: -52, w: 36, h: 30, d: 30, c: 1, seal: 0 },
+      { x: 166, y: -255, z: -58, w: 38, h: 30, d: 30, c: 4, seal: 0 },
+      { x: -86, y: -209, z: -116, w: 34, h: 26, d: 28, c: 4, seal: 1 },
+      { x: 96, y: -205, z: -60, w: 30, h: 24, d: 26, c: 1, seal: 0 },
+      { x: -122, y: -209, z: -46, w: 32, h: 26, d: 28, c: 3, seal: 0 }
     ];
   }
 
@@ -572,11 +569,6 @@
           rf: rand(0.98, 1.42), speed: rand(0.06, 0.24), size: rand(1.1, 2.8),
           phase: rand(0, Math.PI * 2) });
       }
-    }
-    bokeh = [];
-    for (let i = 0; i < 22; i++) {
-      bokeh.push({ x: Math.random(), y: Math.random(), r: rand(6, 20),
-        phase: rand(0, Math.PI * 2), speed: rand(0.15, 0.55), warm: i % 3 !== 0 });
     }
   }
 
@@ -652,43 +644,7 @@
     g.addColorStop(1, theme.bg[0]);
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
 
-    // 单束斜向极光帘幕：同一冷色相的竖向光栅，有起点、有方向、有收束
-    ctx.save(); ctx.globalCompositeOperation = 'lighter';
-    const bands = 14;
-    let ridge = '';
-    for (let i = 0; i < bands; i++) {
-      const u = i / (bands - 1);
-      const bx = W * (0.06 + u * 0.88);
-      const by = H * (0.05 + (1 - u) * 0.11);
-      const wave = Math.sin(t * 0.22 + u * 5.4) * H * 0.018;
-      const h = H * (0.22 + 0.09 * Math.sin(u * Math.PI)) + wave;
-      // 相邻光带大幅重叠 + 顶缘起伏，消除竖直硬边
-      const bw = W * (0.095 + 0.022 * Math.sin(u * 8.5));
-      const lean = h * 0.1;
-      const col = u < 0.55 ? theme.aurora[0] : theme.aurora[1];
-      const lg = ctx.createLinearGradient(bx, by - h * 0.62, bx + lean, by + h * 0.78);
-      lg.addColorStop(0, 'rgba(0,0,0,0)');
-      lg.addColorStop(0.5, col);
-      lg.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = lg;
-      ctx.globalAlpha = 0.16 + 0.16 * Math.sin(u * Math.PI);
-      ctx.beginPath();
-      ctx.moveTo(bx - bw * 0.5, by - h * 0.62 + wave * 0.5);
-      ctx.lineTo(bx + bw * 0.5, by - h * 0.62 - wave * 0.5);
-      ctx.lineTo(bx + bw * 0.62 + lean, by + h * 0.78 + wave);
-      ctx.lineTo(bx - bw * 0.62 + lean, by + h * 0.78 - wave);
-      ctx.closePath(); ctx.fill();
-      if (i % 2 === 0) {
-        const ry = by + h * 0.56 + wave * 0.6, rx = bx + lean * 0.65;
-        ridge += (i ? ' L ' : 'M ') + rx.toFixed(1) + ' ' + ry.toFixed(1);
-      }
-    }
-    ctx.globalAlpha = 0.26;
-    ctx.strokeStyle = theme.aurora[0]; ctx.lineWidth = 1.2;
-    ctx.stroke(new Path2D(ridge));
-    ctx.restore();
-
-    // 扇形放射银蓝星芒（保留构图记忆点，但让位给极光与彩灯）
+    // 扇形放射银蓝星芒（极光已移除，作为干净的构图骨架）
     const sx = CX, sy = CY - 265 * viewScale;
     const maxLen = Math.max(W, H) * 0.82;
     ctx.save();
@@ -701,7 +657,7 @@
       if (p <= 0) continue;
       const pulse = reduced ? 1 : 0.8 + 0.2 * Math.sin(t * 0.6 + i * 0.3);
       const major = i % 5 === 0;
-      ctx.strokeStyle = hexAlpha(theme.goldLine, (0.032 + (major ? 0.042 : 0)) * p * pulse);
+      ctx.strokeStyle = hexAlpha(theme.goldLine, (0.045 + (major ? 0.055 : 0)) * p * pulse);
       ctx.lineWidth = major ? 1.05 : 0.65;
       ctx.beginPath(); ctx.moveTo(sx, sy);
       ctx.lineTo(sx + Math.cos(a) * maxLen * p, sy + Math.sin(a) * maxLen * p);
@@ -741,19 +697,6 @@
     }
     ctx.restore();
 
-    // 虚焦彩色光斑（bokeh），为星夜增加梦幻光学层次
-    ctx.save(); ctx.globalCompositeOperation = 'lighter';
-    const bokehSpr = theme.lights.map(c => glowSprite(c, 0.55));
-    for (const b of bokeh) {
-      const bx = (b.x + Math.sin(t * 0.06 + b.phase) * 0.015) * W;
-      const by = (b.y + Math.cos(t * 0.05 + b.phase) * 0.02) * H;
-      const tw = reduced ? 0.55 : 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * b.speed + b.phase));
-      ctx.globalAlpha = 0.04 * tw;
-      const s = b.r * 6;
-      ctx.drawImage(bokehSpr[Math.floor(b.phase * 3) % bokehSpr.length], bx - s / 2, by - s / 2, s, s);
-    }
-    ctx.restore();
-
     // 远景星点
     const starSpr = glowSprite('#ffffff', 0.24);
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
@@ -784,24 +727,70 @@
     ctx.restore();
   }
 
-  /* ---------- 树干 ---------- */
-  function drawTrunk() {
-    const w = 15;
-    const tl = project(-w * 0.55, Y_BOTTOM + 26, 0), tr = project(w * 0.55, Y_BOTTOM + 26, 0);
-    const br = project(w, Y_BOTTOM - 50, 0), bl = project(-w, Y_BOTTOM - 50, 0);
+  /* ---------- 立体树干：14 棱面圆柱 + 法线光照 + 树皮纵纹 + 根部外扩 ---------- */
+  function drawTrunk(lowerOnly = false) {
+    const N = 12, yFullTop = Y_BOTTOM + 34, yBot = Y_BOTTOM - 78;
+    const yTop = lowerOnly ? Y_BOTTOM - 14 : yFullTop;
+    const rTop = 14, rBot = 25, rFlare = 7;
+    const radiusAt = y => {
+      const u = clamp((y - yBot) / (yFullTop - yBot), 0, 1);
+      return rBot + (rTop - rBot) * u + rFlare * Math.pow(1 - u, 6);
+    };
+    const ring = (a, y, r) => project(Math.cos(a) * r, y, Math.sin(a) * r);
+    const faces = [];
+    for (let i = 0; i < N; i++) {
+      const a0 = (i / N) * Math.PI * 2, a1 = ((i + 1) / N) * Math.PI * 2, am = (a0 + a1) / 2;
+      const P = [
+        ring(a0, yTop, radiusAt(yTop)), ring(a1, yTop, radiusAt(yTop)),
+        ring(a1, yBot, radiusAt(yBot)), ring(a0, yBot, radiusAt(yBot))
+      ];
+      const zAvg = (P[0].z + P[1].z + P[2].z + P[3].z) / 4;
+      // 棱面外法线经 yaw / pitch 变换后与相机(-z)、主光(-x,+y,-z)求交
+      const nx = Math.cos(am), nz = Math.sin(am);
+      const z1 = nx * sinY + nz * cosY;
+      const nx1 = nx * cosY - nz * sinY;
+      const ny1 = -z1 * sinP;
+      const nz2 = z1 * cosP;
+      if (-nz2 < -0.06) continue;
+      const dot = nx1 * -0.45 + ny1 * 0.3 + nz2 * -0.84;
+      const lum = clamp(-0.44 + Math.max(0, dot) * 0.96, -0.48, 0.46);
+      faces.push({ P, zAvg, lum, a0, a1 });
+    }
+    faces.sort((a, b) => b.zAvg - a.zAvg);
     ctx.save();
-    const grad = ctx.createLinearGradient(tl.sx, 0, tr.sx, 0);
-    grad.addColorStop(0, shade(theme.gifts[4], -0.35));
-    grad.addColorStop(0.45, shade(theme.gifts[4], 0.18));
-    grad.addColorStop(1, shade(theme.gifts[4], -0.45));
-    ctx.fillStyle = grad;
-    ctx.beginPath(); ctx.moveTo(tl.sx, tl.sy); ctx.lineTo(tr.sx, tr.sy);
-    ctx.lineTo(br.sx, br.sy); ctx.lineTo(bl.sx, bl.sy); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = hexAlpha(theme.goldLine, 0.28); ctx.lineWidth = 0.7; ctx.stroke();
-    ctx.strokeStyle = 'rgba(0,0,0,.3)';
-    for (let k = -1; k <= 1; k++) {
-      const p1 = project(k * 4, Y_BOTTOM + 20, 8), p2 = project(k * 6, Y_BOTTOM - 46, 8);
-      ctx.beginPath(); ctx.moveTo(p1.sx, p1.sy); ctx.lineTo(p2.sx, p2.sy); ctx.stroke();
+    // 落地阴影
+    const base = project(0, yBot, 0);
+    const sg = ctx.createRadialGradient(base.sx, base.sy + 2, 2, base.sx, base.sy + 2, 46 * base.scale);
+    sg.addColorStop(0, 'rgba(0,0,0,.5)'); sg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = sg;
+    ctx.beginPath(); ctx.ellipse(base.sx, base.sy + 2, 46 * base.scale, 11 * base.scale, 0, 0, Math.PI * 2); ctx.fill();
+    for (const f of faces) {
+      ctx.fillStyle = shade('#6d472c', f.lum);
+      ctx.beginPath();
+      ctx.moveTo(f.P[0].sx, f.P[0].sy); ctx.lineTo(f.P[1].sx, f.P[1].sy);
+      ctx.lineTo(f.P[2].sx, f.P[2].sy); ctx.lineTo(f.P[3].sx, f.P[3].sy);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = shade('#2a170c', f.lum * 0.45); ctx.lineWidth = 0.85; ctx.stroke();
+      for (const frac of [0.32, 0.68]) {
+        const a = f.a0 + (f.a1 - f.a0) * frac;
+        const p1 = ring(a, yTop - 2, radiusAt(yTop - 2)), p2 = ring(a, yBot + 3, radiusAt(yBot + 3));
+        ctx.strokeStyle = hexAlpha('#241309', 0.3 + Math.max(0, f.lum) * 0.14);
+        ctx.lineWidth = 0.6 * p1.scale;
+        ctx.beginPath(); ctx.moveTo(p1.sx, p1.sy); ctx.lineTo(p2.sx, p2.sy); ctx.stroke();
+      }
+      if (f.lum > 0.1) {
+        ctx.strokeStyle = hexAlpha(theme.gold, 0.24 * clamp((f.lum - 0.1) / 0.24, 0, 1));
+        ctx.lineWidth = 0.8;
+        ctx.beginPath(); ctx.moveTo(f.P[0].sx, f.P[0].sy); ctx.lineTo(f.P[3].sx, f.P[3].sy); ctx.stroke();
+      }
+    }
+    // 树冠衔接处的接触阴影
+    if (!lowerOnly) {
+      const top = project(0, yTop, 0);
+      const cg = ctx.createRadialGradient(top.sx, top.sy, 1, top.sx, top.sy, 26 * top.scale);
+      cg.addColorStop(0, 'rgba(0,0,0,.55)'); cg.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = cg;
+      ctx.beginPath(); ctx.ellipse(top.sx, top.sy, 26 * top.scale, 8 * top.scale, 0, 0, Math.PI * 2); ctx.fill();
     }
     ctx.restore();
   }
@@ -861,6 +850,7 @@
 
     drawGarlands(t, fade, revealY);
     drawLightsAndOrnaments(t, beat, fade, revealY);
+    drawTrunk(true); // 树冠下段的立体树干压过横穿枝梢，保持完整圆柱轮廓
     return project(0, Y_BOTTOM + TREE_H + 10, 0);
   }
 
@@ -1205,25 +1195,78 @@
     ctx.restore();
   }
 
-  /* ---------- 星尘 / 烟花 / 心愿 ---------- */
-  function burst(x, y, count = 60, power = 1) {
-    for (let i = 0; i < count; i++) {
-      const a = Math.random() * Math.PI * 2, v = rand(40, 210) * power;
-      sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 22,
-        life: rand(0.8, 1.7), maxLife: 1.7, size: rand(2, 4.8),
-        color: theme.lights[i % 5] });
+  /* ---------- 星尘 / 锐利烟花 / 心愿 ---------- */
+  let flashes = [];
+  function burst(x, y, count = 76, power = 1) {
+    const pal = theme.lights;
+    const c1 = pal[Math.floor(Math.random() * pal.length)];
+    const c2 = pal[(pal.indexOf(c1) + 2) % pal.length];
+    flashes.push({ x, y, life: 0.42, maxLife: 0.42, r: 5 * power, color: c1 });
+    const layers = [
+      { n: Math.round(count * 0.5), v0: 110, v1: 215, col: c1, w: 1.35, tw: false },
+      { n: Math.round(count * 0.32), v0: 52, v1: 118, col: c2, w: 1.1, tw: false },
+      { n: Math.round(count * 0.18), v0: 18, v1: 64, col: '#ffffff', w: 0.9, tw: true }
+    ];
+    for (const L of layers) {
+      const base = Math.random() * Math.PI * 2;
+      for (let i = 0; i < L.n; i++) {
+        const a = base + (i / L.n) * Math.PI * 2 + rand(-0.035, 0.035);
+        const v = rand(L.v0, L.v1) * power;
+        sparks.push({
+          x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v,
+          life: rand(0.9, 1.55), maxLife: 1.55, trail: [],
+          color: (i % 9 === 0) ? '#ffffff' : L.col, width: L.w, twinkle: L.tw,
+          drag: L.tw ? 0.955 : 0.982, gravity: L.tw ? 70 : 46
+        });
+      }
     }
+    if (sparks.length > 900) sparks.splice(0, sparks.length - 900);
   }
   function drawSparks(dt) {
-    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+    for (let i = flashes.length - 1; i >= 0; i--) {
+      const f = flashes[i]; f.life -= dt;
+      if (f.life <= 0) { flashes.splice(i, 1); continue; }
+      const u = 1 - f.life / f.maxLife;
+      ctx.globalAlpha = (1 - u) * 0.75;
+      ctx.strokeStyle = f.color; ctx.lineWidth = 1.6 * (1 - u) + 0.4;
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.r + u * 54, 0, Math.PI * 2); ctx.stroke();
+      const s = (1 - u) * 16 + 2;
+      ctx.globalAlpha = (1 - u) * 0.95;
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(f.x - s, f.y); ctx.lineTo(f.x + s, f.y);
+      ctx.moveTo(f.x, f.y - s); ctx.lineTo(f.x, f.y + s);
+      ctx.stroke();
+    }
     for (let i = sparks.length - 1; i >= 0; i--) {
       const p = sparks[i]; p.life -= dt;
       if (p.life <= 0) { sparks.splice(i, 1); continue; }
-      p.vx *= Math.pow(0.985, dt * 60); p.vy = p.vy * Math.pow(0.985, dt * 60) + 42 * dt;
+      p.trail.push(p.x, p.y);
+      if (p.trail.length > 12) p.trail.splice(0, 2);
+      const d = Math.pow(p.drag, dt * 60);
+      p.vx *= d; p.vy = p.vy * d + p.gravity * dt;
       p.x += p.vx * dt; p.y += p.vy * dt;
-      const alpha = Math.min(1, p.life / p.maxLife * 1.5), s = p.size * (0.5 + alpha);
-      ctx.globalAlpha = alpha;
-      ctx.drawImage(glowSprite(p.color, 0.24), p.x - s * 2.3, p.y - s * 2.3, s * 4.6, s * 4.6);
+      const alpha = Math.min(1, p.life / 0.55);
+      const tw = p.twinkle ? (reduced ? 0.85 : 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(p.life * 26 + i))) : 1;
+      ctx.globalAlpha = alpha * tw;
+      if (p.trail.length >= 4) {
+        ctx.strokeStyle = p.color; ctx.lineWidth = p.width * (0.5 + alpha * 0.5);
+        ctx.beginPath(); ctx.moveTo(p.trail[0], p.trail[1]);
+        for (let k = 2; k < p.trail.length; k += 2) ctx.lineTo(p.trail[k], p.trail[k + 1]);
+        ctx.lineTo(p.x, p.y); ctx.stroke();
+      }
+      const r = p.width * (0.7 + alpha * 0.5);
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill();
+      if (p.twinkle) {
+        const cr = r * 3.2;
+        ctx.strokeStyle = p.color; ctx.lineWidth = 0.7;
+        ctx.beginPath();
+        ctx.moveTo(p.x - cr, p.y); ctx.lineTo(p.x + cr, p.y);
+        ctx.moveTo(p.x, p.y - cr); ctx.lineTo(p.x, p.y + cr);
+        ctx.stroke();
+      }
     }
     ctx.restore();
   }
@@ -1424,9 +1467,9 @@
     }
 
     drawBackground(elapsed, intro);
+    drawGround();
     const topPos = drawTree(elapsed, beatPulse, intro);
     drawDust(elapsed, beatPulse);
-    drawGround();
     drawGifts();
     drawTopStar(topPos, elapsed, beatPulse, intro);
     drawSnow(dt, elapsed);
