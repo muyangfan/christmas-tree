@@ -2,7 +2,7 @@
 
 基于 **Three.js + WebGL** 的交互粒子圣诞树，单页静态部署，无需构建。在线打开：https://muyangfan.github.io/christmas-tree/
 
-`index.html` 与 `christmas-tree.html` 内容一致，前者作为 GitHub Pages 首页入口。Three.js 0.160 通过 importmap 从 unpkg CDN 加载，因此需联网访问（本地直接双击打开也可，只要能访问 CDN）。
+`index.html` 与 `christmas-tree.html` 内容一致，前者作为 GitHub Pages 首页入口。Three.js 0.160 及所需模块已本地化到 `vendor/`，不依赖外部 CDN，线上打开即可秒载；本地预览需在目录下启动简易静态服务（如 `python -m http.server 8000`），因为浏览器对 `file://` 下的 ES Module 有跨域限制。
 
 ## 视觉结构（无树干、无礼物盒）
 
@@ -39,4 +39,5 @@
 
 - `christmas-tree.html` — 主页面（单文件自包含）
 - `index.html` — Pages 首页入口，与主页面同步
+- `vendor/` — Three.js 0.160 主库与 OrbitControls、EffectComposer、UnrealBloomPass 等本地模块
 - `christmas-tree.before-webgl.html` — Canvas 2D 旧版本地备份，未部署
