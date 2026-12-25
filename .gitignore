@@ -4,3 +4,4 @@ _*.png
 preview-*.png
 searched-images/
 .chrome-*/
+*.miora

@@ -3996,8 +3996,7 @@ void main() {
  * SPDX-License-Identifier: MIT
  */
 </script>
-<script type="module">
-const { THREE, OrbitControls, EffectComposer, RenderPass, UnrealBloomPass, OutputPass } = ST;
+<script type="module">const { THREE, OrbitControls, EffectComposer, RenderPass, UnrealBloomPass, OutputPass } = ST;
 
 /* ================= 基础参数与主题 ================= */
 const params = new URLSearchParams(location.search);
@@ -4006,14 +4005,14 @@ const reduced = STATIC || matchMedia('(prefers-reduced-motion: reduce)').matches
 const isSmall = Math.min(innerWidth, innerHeight) < 640 || /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
 const lowPower = isSmall || (navigator.hardwareConcurrency || 4) <= 4;
 const QUALITY = {
-  foliage: lowPower ? 16000 : 34000,
-  stardust: lowPower ? 5500 : 13000,
-  swirl: lowPower ? 1800 : 4200,
-  snow: lowPower ? 420 : 860,
-  embers: lowPower ? 260 : 620,
-  stars: lowPower ? 900 : 1700,
-  bulbs: lowPower ? 190 : 300,
-  ornaments: lowPower ? 40 : 66
+  foliage: lowPower ? 15000 : 34000,
+  stardust: lowPower ? 5000 : 12000,
+  swirl: lowPower ? 1600 : 4200,
+  snow: lowPower ? 400 : 820,
+  embers: lowPower ? 230 : 580,
+  stars: lowPower ? 850 : 1600,
+  bulbs: lowPower ? 180 : 300,
+  ornaments: lowPower ? 55 : 90
 };
 
 const Y_BASE = -5.5;
@@ -4033,7 +4032,7 @@ const THEMES = [
     ribbon: ['#ffd166', '#ff5566', '#2ee6a6', '#66d9ff'],
     foliage: ['#0a3a2b', '#124f3a', '#0e3c4f'],
     sigil: '#9fd8ff',
-    bloom: 0.42
+    bloom: 0.30
   },
   {
     name: '冰晶',
@@ -4044,7 +4043,7 @@ const THEMES = [
     ribbon: ['#8ee8ff', '#c8f4ff', '#8ea8ff', '#ffffff'],
     foliage: ['#0a3545', '#105066', '#12395c'],
     sigil: '#b8ecff',
-    bloom: 0.45
+    bloom: 0.32
   },
   {
     name: '暖夜',
@@ -4055,7 +4054,7 @@ const THEMES = [
     ribbon: ['#ffcf70', '#ff5e6c', '#ff9a52', '#ffe7b3'],
     foliage: ['#16382b', '#2b3a28', '#22304a'],
     sigil: '#ffd29a',
-    bloom: 0.40
+    bloom: 0.31
   }
 ];
 let themeIdx = 0;
@@ -4077,8 +4076,8 @@ function paletteColor(arr, t) {
 
 /* ================= 渲染器 / 场景 / 相机 ================= */
 const canvas = document.getElementById('stage');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: !lowPower, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio || 1, lowPower ? 1.5 : 1.85));
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: lowPower, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, lowPower ? 2.0 : 1.85));
 renderer.setSize(innerWidth, innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.92;
@@ -4751,23 +4750,32 @@ const ornaments = [];
 let ornamentMesh = null;
 function makeOrnaments() {
   const n = QUALITY.ornaments;
-  const geo = new THREE.SphereGeometry(1, 18, 14);
-  const mat = new THREE.MeshStandardMaterial({ metalness: 0.22, roughness: 0.2, emissive: 0x3a3030, emissiveIntensity: 0.45 });
+  const geo = new THREE.SphereGeometry(1, 16, 12);
+  const mat = new THREE.MeshStandardMaterial({
+    metalness: 0.18, roughness: 0.35,
+    emissive: 0xff7a1e, emissiveIntensity: 1.55
+  });
   ornamentMesh = new THREE.InstancedMesh(geo, mat, n);
   ornamentMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  ornaments = [];
+  const dummy = new THREE.Object3D();
   for (let i = 0; i < n; i++) {
-    const u = 0.08 + (i / n) * 0.84 + rand(-0.015, 0.015);
-    const th = i * 2.39996 + rand(-0.12, 0.12);
-    const r = radiusAt(u) * 1.045;
-    const size = rand(0.09, 0.15);
+    const u = 0.06 + (i / n) * 0.88 + rand(-0.012, 0.012);
+    const th = i * 2.45 + rand(-0.10, 0.10);
+    const r = radiusAt(u) * 1.055;
+    const size = rand(0.085, 0.135);
     const c = new THREE.Color(theme.bulbs[i % theme.bulbs.length]);
     ornamentMesh.setColorAt(i, c);
     ornaments.push({
-      x: Math.cos(th) * r, y: Y_BASE + u * TREE_H, z: Math.sin(th) * r,
-      size, u, color: c, pulse: 0, hover: 0
+      inst: dummy, u, th, r, size, color: c.clone(),
+      baseY: Y_BASE + u * TREE_H, pulse: 0, hover: 0
     });
+    dummy.position.set(Math.cos(th) * r, 0, Math.sin(th) * r);
+    dummy.scale.setScalar(size);
+    dummy.updateMatrix();
+    ornamentMesh.setMatrixAt(i, dummy.matrix);
   }
-  ornamentMesh.instanceColor.needsUpdate = true;
+  ornamentMesh.instanceMatrix.needsUpdate = true;
   scene.add(ornamentMesh);
 }
 makeOrnaments();
@@ -5433,7 +5441,7 @@ function hitTest(clientX, clientY) {
   const oh = raycaster.intersectObject(ornamentMesh, false);
   if (oh.length) {
     const o = ornaments[oh[0].instanceId];
-    if (o) return { type: 'ornament', index: oh[0].instanceId, point: new THREE.Vector3(o.x, o.y, o.z) };
+    if (o) return { type: 'ornament', index: oh[0].instanceId, point: new THREE.Vector3(o.inst.position.x, o.inst.position.y, o.inst.position.z) };
   }
   return null;
 }
@@ -5536,7 +5544,7 @@ addEventListener('resize', () => {
   lastHeight = h;
   camera.aspect = aspect;
   camera.updateProjectionMatrix();
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, lowPower ? 1.5 : 1.85));
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, lowPower ? 2.0 : 1.85));
   renderer.setSize(w, h);
   composer.setSize(w, h);
   bloom.setSize(w, h);
@@ -5707,8 +5715,8 @@ function animate() {
     const p = reduced ? 1 : clamp((introT - t0) / 0.55, 0, 1);
     const appear = p < 1 ? (1 - Math.pow(1 - p, 3)) * (1 + Math.sin(p * Math.PI) * 0.28) : 1;
     o.pulse = Math.max(0, o.pulse - dt * 2.2);
-    const s = o.size * appear * (1 + o.hover * 0.4 + o.pulse * 0.55);
-    dummy.position.set(o.x, o.y + Math.sin(elapsed * 1.3 + i) * 0.018, o.z);
+    const s = o.size * appear * (1 + o.hover * 0.45 + o.pulse * 0.7);
+    dummy.position.set(o.inst.position.x, o.inst.position.y + Math.sin(elapsed * 1.3 + i) * 0.018, o.inst.position.z);
     dummy.scale.setScalar(Math.max(0.0001, s));
     dummy.updateMatrix();
     ornamentMesh.setMatrixAt(i, dummy.matrix);
@@ -5738,6 +5746,6 @@ document.getElementById('boot').classList.add('done');
 setTimeout(() => document.getElementById('boot').remove(), 800);
 animate();
 
+
+
 </script>
-</body>
-</html>
