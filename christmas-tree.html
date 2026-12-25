@@ -4757,7 +4757,7 @@ function makeOrnaments() {
   });
   ornamentMesh = new THREE.InstancedMesh(geo, mat, n);
   ornamentMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-  ornaments = [];
+  ornaments.length = 0;
   const dummy = new THREE.Object3D();
   for (let i = 0; i < n; i++) {
     const u = 0.06 + (i / n) * 0.88 + rand(-0.012, 0.012);
