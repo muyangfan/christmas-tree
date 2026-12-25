@@ -79,6 +79,7 @@
     text-shadow: 0 1px 8px rgba(0, 0, 0, 0.8); text-align: center;
   }
   #toast {
+    display: none !important;
     position: fixed; z-index: 4; left: 50%; top: 23%; transform: translate(-50%, -8px);
     padding: 8px 18px; border-radius: 999px;
     border: 1px solid rgba(255, 222, 158, 0.28);
@@ -5296,10 +5297,7 @@ let toastTimer = 0;
 
 const toastEl = document.getElementById('toast');
 function toast(msg) {
-  toastEl.textContent = msg;
-  toastEl.classList.add('show');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1700);
+  /* 按键/交互文字提示已全部静默 */
 }
 
 function replayIntro() {
